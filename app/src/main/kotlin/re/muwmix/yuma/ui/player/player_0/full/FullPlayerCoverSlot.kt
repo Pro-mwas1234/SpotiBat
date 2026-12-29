@@ -105,6 +105,12 @@ internal fun FullPlayerCoverSlot(
     var cardTopInRoot by remember { mutableFloatStateOf(0f) }
 
     val resolvedVideo = LocalResolvedTrackVideo.current ?: rememberResolvedTrackVideo(state)
+    val hasVideoCandidate = resolvedVideo.hasCandidate
+    val isCanvasActiveHere = !state.isImmersiveEnabled &&
+        isSharedCanvasMounted &&
+        canvasState.isCanvasEnabled &&
+        canvasState.artwork != null &&
+        !hasVideoCandidate
     val isSheetSettled by remember(slideOffset) {
         derivedStateOf { slideOffset() >= 0.99f }
     }
@@ -277,7 +283,7 @@ internal fun FullPlayerCoverSlot(
                         songTitle = state.title,
                         artistName = state.artist,
                         isPlaying = state.isPlaying,
-                        canvasHostEnabled = !state.isImmersiveEnabled && isSharedCanvasMounted,
+                        canvasHostEnabled = !state.isImmersiveEnabled && isSharedCanvasMounted && !hasVideoCandidate,
                         isLiveFrameColorsEnabled = state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled,
                         canvasState = canvasState,
                         aspectRatio = cardAspectRatio,
@@ -295,7 +301,7 @@ internal fun FullPlayerCoverSlot(
                                 }
                             }
                         },
-                        videoOverlay = if (!state.isImmersiveEnabled) {
+                        videoOverlay = if (!state.isImmersiveEnabled && !isCanvasActiveHere) {
                             {
                                 VideoCoverOverlay(
                                     state = state,

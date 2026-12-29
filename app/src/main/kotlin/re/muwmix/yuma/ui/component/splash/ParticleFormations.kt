@@ -159,6 +159,8 @@ internal object ParticleFormations {
     }
 
     fun buildLogoLayout(count: Int, widthDp: Float, heightDp: Float): ShapeLayout {
+        val effectiveCount = min(count, 40)
+        if (effectiveCount <= 0) return buildCrossLayout(count, widthDp, heightDp)
         val sourcePath = cachedLogoPath
         if (sourcePath == null || count <= 0 || widthDp <= 0f || heightDp <= 0f) {
             return buildCrossLayout(count, widthDp, heightDp)
@@ -201,11 +203,11 @@ internal object ParticleFormations {
         var longestIndex = 0
         for (i in contourLengths.indices) {
             if (contourLengths[i] > contourLengths[longestIndex]) longestIndex = i
-            val c = (contourLengths[i] / totalLength * count).toInt().coerceAtLeast(3)
+            val c = (contourLengths[i] / totalLength * effectiveCount).toInt().coerceAtLeast(3)
             counts[i] = c
             sumCounts += c
         }
-        counts[longestIndex] = max(1, counts[longestIndex] + (count - sumCounts))
+        counts[longestIndex] = max(1, counts[longestIndex] + (effectiveCount - sumCounts))
 
         val pos = FloatArray(2)
         val samplingMeasure = PathMeasure(path, false)
