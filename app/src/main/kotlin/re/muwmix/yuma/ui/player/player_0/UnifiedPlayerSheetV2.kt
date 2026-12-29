@@ -411,6 +411,7 @@ fun UnifiedPlayerSheetV2(
                                 dragHandler = gestures.dragHandler,
                                 onBadgeClick = { showSignalPathOverlay = !showSignalPathOverlay },
                                 canvasState = canvasState,
+                                hasVideoCandidate = hasVideoCandidate,
                                 onMoreButtonBoundsChanged = { rect ->
                                     if (isExpandedForTutorial) moreButtonBounds = rect
                                 },

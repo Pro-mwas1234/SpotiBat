@@ -119,10 +119,6 @@ android {
         buildConfigField("String", "NIGHTLY_BUILD_HASH", "\"$nightlyBuildHash\"")
         buildConfigField("String", "DISTRIBUTION", "\"gms\"")
         buildConfigField("boolean", "UPDATER_AVAILABLE", "true")
-
-        ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
-        }
     }
 
     externalNativeBuild {
@@ -164,28 +160,41 @@ android {
         create("universal") {
             dimension = "abi"
             ndk {
+                abiFilters.clear()
                 abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
             }
             buildConfigField("String", "ARCHITECTURE", "\"universal\"")
         }
         create("arm64") {
             dimension = "abi"
-            ndk { abiFilters += "arm64-v8a" }
+            ndk {
+                abiFilters.clear()
+                abiFilters += "arm64-v8a"
+            }
             buildConfigField("String", "ARCHITECTURE", "\"arm64\"")
         }
         create("armeabi") {
             dimension = "abi"
-            ndk { abiFilters += "armeabi-v7a" }
+            ndk {
+                abiFilters.clear()
+                abiFilters += "armeabi-v7a"
+            }
             buildConfigField("String", "ARCHITECTURE", "\"armeabi\"")
         }
         create("x86") {
             dimension = "abi"
-            ndk { abiFilters += "x86" }
+            ndk {
+                abiFilters.clear()
+                abiFilters += "x86"
+            }
             buildConfigField("String", "ARCHITECTURE", "\"x86\"")
         }
         create("x86_64") {
             dimension = "abi"
-            ndk { abiFilters += "x86_64" }
+            ndk {
+                abiFilters.clear()
+                abiFilters += "x86_64"
+            }
             buildConfigField("String", "ARCHITECTURE", "\"x86_64\"")
         }
     }

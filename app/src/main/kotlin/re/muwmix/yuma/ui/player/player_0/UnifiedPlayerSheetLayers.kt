@@ -64,14 +64,16 @@ internal fun UnifiedPlayerSheetLayers(
     dragHandler: SheetVerticalDragGestureHandler? = null,
     onBadgeClick: () -> Unit = {},
     canvasState: PlayerCanvasState = rememberPlayerCanvasState(state.trackUrl, state.title, state.artist),
+    hasVideoCandidate: Boolean = true,
     onMoreButtonBoundsChanged: (Rect) -> Unit = {},
 ) {
     val density = LocalDensity.current.density
 
-    val isVideoActive by remember {
+    val isVideoActive by remember(hasVideoCandidate) {
         derivedStateOf {
             val session = YouTubeVideoSessions.showing
-            session != null &&
+            hasVideoCandidate &&
+                session != null &&
                 session.hasFrame &&
                 session.failures == 0 &&
                 expansionFractionProvider() > 0.05f

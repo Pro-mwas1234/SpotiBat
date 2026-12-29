@@ -106,11 +106,6 @@ internal fun FullPlayerCoverSlot(
 
     val resolvedVideo = LocalResolvedTrackVideo.current ?: rememberResolvedTrackVideo(state)
     val hasVideoCandidate = resolvedVideo.hasCandidate
-    val isCanvasActiveHere = !state.isImmersiveEnabled &&
-        isSharedCanvasMounted &&
-        canvasState.isCanvasEnabled &&
-        canvasState.artwork != null &&
-        !hasVideoCandidate
     val isSheetSettled by remember(slideOffset) {
         derivedStateOf { slideOffset() >= 0.99f }
     }
@@ -301,7 +296,7 @@ internal fun FullPlayerCoverSlot(
                                 }
                             }
                         },
-                        videoOverlay = if (!state.isImmersiveEnabled && !isCanvasActiveHere) {
+                        videoOverlay = if (!state.isImmersiveEnabled && hasVideoCandidate) {
                             {
                                 VideoCoverOverlay(
                                     state = state,
