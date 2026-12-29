@@ -603,9 +603,9 @@
     <string name="animation_level_off">Off</string>
     <string name="splash_overlay_enabled">Splash screen animation</string>
     <string name="splash_overlay_enabled_desc">Show animated splash screen on app launch</string>
-    <string name="splash_shape_preference">Splash constellation shape</string>
+    <string name="splash_shape_preference">Splash shape</string>
     <string name="splash_shape_preference_desc">Splash shape</string>
-    <string name="splash_shape_logo">Logo</string>
+    <string name="splash_shape_logo">Bat</string>
     <string name="splash_shape_bolt">Lightning bolt</string>
     <string name="splash_shape_ring">Circle</string>
     <string name="splash_shape_random">Alternate</string>
