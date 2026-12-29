@@ -57,6 +57,7 @@ import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.LocalSettingsLayout
 import re.muwmix.yuma.LocalTransitionBlurEnabled
 import re.muwmix.yuma.SettingsLayout
+import re.muwmix.yuma.constants.AutoPlayVideoModeKey
 import re.muwmix.yuma.constants.CropThumbnailToSquareKey
 import re.muwmix.yuma.constants.DisableBlurKey
 import re.muwmix.yuma.constants.HomeBackgroundStyle
@@ -498,6 +499,10 @@ private fun PlayerOverlayScope(
     modifier: Modifier = Modifier,
 ) {
     val trackVideoKey by playerViewModel.trackVideoKey.collectAsStateWithLifecycle()
+    val (autoPlayVideoMode) = rememberPreference(AutoPlayVideoModeKey, defaultValue = true)
+    // Observe per-track video toggle state so the resolved video candidate updates
+    // when the player mode chip switches video on or off.
+    YouTubeVideoModeState.isVideoEnabledForTrack(trackVideoKey.trackUrl, autoPlayVideoMode)
     val resolvedVideo = rememberResolvedTrackVideo(
         key = trackVideoKey,
         forceTrackEnabled = YouTubeVideoModeState.isFullscreen,
