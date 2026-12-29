@@ -1,0 +1,246 @@
+/*
+ * ArchiveTune (2026)
+ * Â© Rukamori â€” github.com/rukamori
+ * GPL-3.0 License | Contributors: see git history
+ * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
+ */
+
+package re.muwmix.yuma.repository
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.ArtistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.innertube.pages.ChartsPage
+import re.muwmix.yuma.innertube.pages.MoodAndGenres
+import re.muwmix.yuma.utils.reportException
+import timber.log.Timber
+import javax.inject.Inject
+import javax.inject.Singleton
+
+data class SearchDiscoveryData(
+    val moodAndGenres: List<MoodAndGenres.Item>,
+    val newReleaseAlbums: List<AlbumItem>,
+    val chartSections: List<ChartsPage.ChartSection>,
+    val suggestedSongs: List<SongItem>,
+    val searchedAlbums: List<AlbumItem>,
+    val suggestedArtists: List<ArtistItem>,
+)
+
+@Singleton
+class SearchDiscoveryRepository
+    @Inject
+    constructor(
+        private val database: MusicDatabase,
+    ) {
+        private val searchSemaphore = Semaphore(2)
+
+        suspend fun loadDiscovery(): Result<SearchDiscoveryData> =
+            withContext(Dispatchers.IO) {
+                val startTime = System.currentTimeMillis()
+                try {
+                    coroutineScope {
+                        val exploreResultDeferred = async { YouTube.explore() }
+                        val chartsResultDeferred = async { YouTube.getChartsPage() }
+                        val suggestedSongsDeferred = async { loadSuggestedSongs() }
+                        val searchedAlbumsDeferred =
+                            async {
+                                searchItems<AlbumItem>(
+                                    query = TopAlbumsQuery,
+                                    filter = YouTube.SearchFilter.FILTER_ALBUM,
+                                )
+                            }
+                        val suggestedArtistsDeferred = async { loadSuggestedArtists() }
+
+                        val exploreResult = exploreResultDeferred.await()
+                        val chartsResult = chartsResultDeferred.await()
+                        exploreResult.onFailure {
+                            if (it is CancellationException) throw it
+                            reportException(it)
+                            Timber.w(it, "SearchDiscoveryRepository: explore failed")
+                        }
+                        chartsResult.onFailure {
+                            if (it is CancellationException) throw it
+                            reportException(it)
+                            Timber.w(it, "SearchDiscoveryRepository: charts failed")
+                        }
+
+                        val suggestedSongs = suggestedSongsDeferred.await()
+                        val searchedAlbums = searchedAlbumsDeferred.await()
+                        val suggestedArtists = suggestedArtistsDeferred.await()
+
+                        val firstFailure = exploreResult.exceptionOrNull() ?: chartsResult.exceptionOrNull()
+                        if (
+                            exploreResult.isFailure &&
+                            chartsResult.isFailure &&
+                            suggestedSongs.isEmpty() &&
+                            searchedAlbums.isEmpty() &&
+                            suggestedArtists.isEmpty() &&
+                            firstFailure != null
+                        ) {
+                            Result.failure(firstFailure)
+                        } else {
+                            val explorePage = exploreResult.getOrNull()
+                            val chartsPage = chartsResult.getOrNull()
+                            val duration = System.currentTimeMillis() - startTime
+                            Timber.d("SearchDiscoveryRepository: loadDiscovery completed in ${duration}ms")
+
+                            Result.success(
+                                SearchDiscoveryData(
+                                    moodAndGenres = explorePage?.moodAndGenres.orEmpty(),
+                                    newReleaseAlbums = explorePage?.newReleaseAlbums.orEmpty(),
+                                    chartSections = chartsPage?.sections.orEmpty(),
+                                    suggestedSongs = suggestedSongs,
+                                    searchedAlbums = searchedAlbums,
+                                    suggestedArtists = suggestedArtists,
+                                ),
+                            )
+                        }
+                    }
+                } catch (throwable: Throwable) {
+                    if (throwable is CancellationException) throw throwable
+                    Result.failure(throwable)
+                }
+            }
+
+        private suspend inline fun <reified T> searchItems(
+            query: String,
+            filter: YouTube.SearchFilter,
+        ): List<T> =
+            try {
+                searchSemaphore.withPermit {
+                    YouTube
+                        .search(
+                            query = query,
+                            filter = filter,
+                            useAccountContext = false,
+                        ).getOrThrow()
+                        .items
+                        .filterIsInstance<T>()
+                }
+            } catch (throwable: Throwable) {
+                if (throwable is CancellationException) throw throwable
+                emptyList()
+            }
+
+        private suspend fun loadSuggestedSongs(): List<SongItem> =
+            coroutineScope {
+                val seedSongs =
+                    database
+                        .mostPlayedSongs(
+                            fromTimeStamp = AllHistoryTimestamp,
+                            limit = MaxHistoryLookupItems,
+                        ).first()
+                        .filterNot { song -> song.song.isLocal }
+                        .take(MaxSuggestionSeedItems)
+                val seedSongIds = seedSongs.mapTo(HashSet()) { song -> song.id }
+
+                seedSongs
+                    .map { song ->
+                        async {
+                            loadRelatedSongs(song)
+                                .ifEmpty { searchRelatedSongs(song) }
+                        }
+                    }.awaitAll()
+                    .flatten()
+                    .filterNot { song -> song.id in seedSongIds }
+                    .distinctBy { song -> song.id }
+                    .take(MaxSuggestedItems)
+            }
+
+        private suspend fun loadRelatedSongs(song: Song): List<SongItem> =
+            try {
+                val nextResult = YouTube.next(WatchEndpoint(videoId = song.id)).getOrThrow()
+                val relatedSongs =
+                    nextResult
+                        .relatedEndpoint
+                        ?.let { endpoint -> YouTube.related(endpoint).getOrNull()?.songs }
+                        .orEmpty()
+                (relatedSongs + nextResult.items).distinctBy { item -> item.id }
+            } catch (throwable: Throwable) {
+                if (throwable is CancellationException) throw throwable
+                emptyList()
+            }
+
+        private suspend fun searchRelatedSongs(song: Song): List<SongItem> =
+            searchItems(
+                query =
+                    buildString {
+                        append(song.title)
+                        song.artists
+                            .firstOrNull()
+                            ?.name
+                            ?.takeIf(String::isNotBlank)
+                            ?.let { artistName ->
+                                append(' ')
+                                append(artistName)
+                            }
+                    },
+                filter = YouTube.SearchFilter.FILTER_SONG,
+            )
+
+        private suspend fun loadSuggestedArtists(): List<ArtistItem> =
+            coroutineScope {
+                val seedArtists =
+                    database
+                        .mostPlayedArtists(
+                            fromTimeStamp = AllHistoryTimestamp,
+                            limit = MaxHistoryLookupItems,
+                        ).first()
+                        .filter { artist -> artist.artist.isYouTubeArtist }
+                        .take(MaxSuggestionSeedItems)
+                val seedArtistIds = seedArtists.mapTo(HashSet()) { artist -> artist.id }
+
+                seedArtists
+                    .map { artist ->
+                        async {
+                            loadRelatedArtists(artist)
+                                .ifEmpty { searchRelatedArtists(artist) }
+                        }
+                    }.awaitAll()
+                    .flatten()
+                    .filterNot { artist -> artist.id in seedArtistIds }
+                    .distinctBy { artist -> artist.id }
+                    .take(MaxSuggestedItems)
+            }
+
+        private suspend fun loadRelatedArtists(artist: Artist): List<ArtistItem> =
+            try {
+                YouTube
+                    .artist(artist.id)
+                    .getOrThrow()
+                    .sections
+                    .flatMap { section -> section.items }
+                    .filterIsInstance<ArtistItem>()
+            } catch (throwable: Throwable) {
+                if (throwable is CancellationException) throw throwable
+                emptyList()
+            }
+
+        private suspend fun searchRelatedArtists(artist: Artist): List<ArtistItem> =
+            searchItems(
+                query = artist.title,
+                filter = YouTube.SearchFilter.FILTER_ARTIST,
+            )
+
+        private companion object {
+            const val AllHistoryTimestamp = 0L
+            const val MaxHistoryLookupItems = 36
+            const val MaxSuggestionSeedItems = 6
+            const val MaxSuggestedItems = 12
+            const val TopAlbumsQuery = "top albums"
+        }
+    }

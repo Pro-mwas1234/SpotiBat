@@ -1,0 +1,221 @@
+/*
+ * YumaPlayer (2026) | Modified work by MuwMix
+ * ArchiveTune (2026) | Original work by © Rukamori
+ * GPL-3.0 License | Contributors: see git history
+ */
+
+@file:OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+
+package re.muwmix.yuma.ui.screens.playlist.auto
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.media3.exoplayer.offline.Download
+import androidx.navigation.NavController
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AutoPlaylistSongSortType
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.component.DraggableScrollbar
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaMood
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.rememberEffectiveLiked
+import re.muwmix.yuma.ui.haptics.YumaHaptics
+import re.muwmix.yuma.ui.menu.SongMenu
+import re.muwmix.yuma.ui.screens.playlist.CONTENT_TYPE_EMPTY
+import re.muwmix.yuma.ui.utils.ItemWrapper
+
+@Composable
+internal fun AutoPlaylistTrackRow(
+    songWrapper: ItemWrapper<Song>,
+    isActive: Boolean,
+    isPlaying: Boolean,
+    isSelected: Boolean,
+    downloadState: Int?,
+    downloadProgress: Float,
+    onMenuClick: () -> Unit,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onToggleLike: (() -> Unit)? = null,
+) {
+    YumaTrackRow(
+        song = songWrapper.item,
+        onClick = onClick,
+        onLongClick = onLongClick,
+        onMenuClick = onMenuClick,
+        isActive = isActive,
+        isPlaying = isPlaying,
+        showInLibraryIcon = true,
+        downloadState = downloadState,
+        downloadProgress = downloadProgress,
+        isLiked = rememberEffectiveLiked(songWrapper.item.song),
+        onToggleLike = onToggleLike,
+        isSelected = isSelected,
+        modifier = modifier,
+    )
+}
+
+internal fun LazyListScope.autoPlaylistEmptyState() {
+    item(
+        key = "empty",
+        contentType = CONTENT_TYPE_EMPTY,
+    ) {
+        YumaEmptyState(
+            title = stringResource(R.string.playlist_is_empty),
+            mood = YumaMood.Oops,
+        )
+    }
+}
+
+internal fun LazyListScope.autoPlaylistTrackRows(
+    filteredSongs: List<ItemWrapper<Song>>,
+    wrappedSongs: List<ItemWrapper<Song>>,
+    mediaMetadata: MediaMetadata?,
+    isPlaying: Boolean,
+    selection: Boolean,
+    selectedCount: Int,
+    onSelectionChange: (Boolean) -> Unit,
+    playerConnection: PlayerConnection,
+    navController: NavController,
+    menuState: MenuState,
+    haptics: YumaHaptics,
+    downloads: Map<String, Download> = emptyMap(),
+    onSongClick: (String) -> Unit = {},
+    onToggleLike: ((Song) -> Unit)? = null,
+) {
+    items(
+        items = filteredSongs,
+        key = { songWrapper -> songWrapper.item.id },
+        contentType = { "track" },
+    ) { songWrapper ->
+        val download = downloads[songWrapper.item.id]
+
+        AutoPlaylistTrackRow(
+            songWrapper = songWrapper,
+            isActive = songWrapper.item.song.id == mediaMetadata?.id,
+            isPlaying = isPlaying,
+            isSelected = songWrapper.isSelected && selection,
+            downloadState = download?.state,
+            downloadProgress = download?.percentDownloaded ?: -1f,
+            onToggleLike = onToggleLike?.let { toggle -> { toggle(songWrapper.item) } },
+            onMenuClick = {
+                menuState.show {
+                    SongMenu(
+                        originalSong = songWrapper.item,
+                        navController = navController,
+                        onDismiss = menuState::dismiss,
+                    )
+                }
+            },
+            onClick = {
+                if (!selection || selectedCount == 0) {
+                    if (songWrapper.item.song.id == mediaMetadata?.id) {
+                        playerConnection.player.togglePlayPause()
+                    } else {
+                        onSongClick(songWrapper.item.song.id)
+                    }
+                } else {
+                    songWrapper.isSelected = !songWrapper.isSelected
+                }
+            },
+            onLongClick = {
+                haptics.longPress()
+                if (!selection) {
+                    onSelectionChange(true)
+                    wrappedSongs.forEach { it.isSelected = false }
+                    songWrapper.isSelected = true
+                } else {
+                    songWrapper.isSelected = !songWrapper.isSelected
+                }
+            },
+        )
+    }
+}
+
+internal fun LazyListScope.songListSection(
+    songs: List<Song>,
+    filteredSongs: List<ItemWrapper<Song>>,
+    wrappedSongs: List<ItemWrapper<Song>>,
+    sortType: AutoPlaylistSongSortType,
+    sortDescending: Boolean,
+    onSortTypeChange: (AutoPlaylistSongSortType) -> Unit,
+    onSortDescendingChange: (Boolean) -> Unit,
+    mediaMetadata: MediaMetadata?,
+    isPlaying: Boolean,
+    selection: Boolean,
+    selectedCount: Int,
+    onSelectionChange: (Boolean) -> Unit,
+    playlist: String,
+    playerConnection: PlayerConnection,
+    navController: NavController,
+    menuState: MenuState,
+    haptics: YumaHaptics,
+    downloads: Map<String, Download> = emptyMap(),
+    onSongClick: (String) -> Unit = {},
+    onToggleLike: ((Song) -> Unit)? = null,
+) {
+    if (songs.isEmpty()) {
+        autoPlaylistEmptyState()
+    } else {
+        autoPlaylistRuleCards(
+            sortType = sortType,
+            sortDescending = sortDescending,
+            onSortTypeChange = onSortTypeChange,
+            onSortDescendingChange = onSortDescendingChange,
+        )
+        autoPlaylistTrackRows(
+            filteredSongs = filteredSongs,
+            wrappedSongs = wrappedSongs,
+            mediaMetadata = mediaMetadata,
+            isPlaying = isPlaying,
+            selection = selection,
+            selectedCount = selectedCount,
+            onSelectionChange = onSelectionChange,
+            playerConnection = playerConnection,
+            navController = navController,
+            menuState = menuState,
+            haptics = haptics,
+            downloads = downloads,
+            onSongClick = onSongClick,
+            onToggleLike = onToggleLike,
+        )
+    }
+}
+
+@Composable
+internal fun BoxScope.playlistScrollbar(
+    scrollState: LazyListState,
+    headerItems: Int,
+    modifier: Modifier = Modifier,
+) {
+    DraggableScrollbar(
+        modifier =
+            modifier
+                .padding(
+                    LocalPlayerAwareWindowInsets.current
+                        .union(WindowInsets.ime)
+                        .asPaddingValues(),
+                ).align(Alignment.CenterEnd),
+        scrollState = scrollState,
+        headerItems = headerItems,
+    )
+}

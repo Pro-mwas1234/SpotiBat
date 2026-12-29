@@ -1,0 +1,108 @@
+/*
+ * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
+ */
+
+package re.muwmix.yuma.ui.screens.charts
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ListItemHeight
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.pages.ChartsPage
+import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.utils.SnapLayoutInfoProvider
+
+@OptIn(ExperimentalFoundationApi::class)
+fun LazyListScope.chartsSongSections(
+    sections: List<ChartsPage.ChartSection>,
+    activeSongId: String?,
+    isPlaying: Boolean,
+    onSongClick: (SongItem) -> Unit,
+    onSongLongClick: (SongItem) -> Unit,
+    onMoreClick: (SongItem) -> Unit,
+) {
+    sections.forEach { section ->
+        val songItems = section.items.filterIsInstance<SongItem>().distinctBy { it.id }
+        if (songItems.isEmpty()) return@forEach
+
+        item(contentType = CONTENT_TYPE_CHARTS_HEADER) {
+            NavigationTitle(
+                title =
+                    when (section.title) {
+                        TRENDING_SECTION_TITLE -> stringResource(R.string.trending)
+                        else -> section.title.ifEmpty { stringResource(R.string.charts) }
+                    },
+            )
+        }
+        item(contentType = CONTENT_TYPE_CHARTS_GRID) {
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val horizontalLazyGridItemWidthFactor = chartsGridItemWidthFactor(maxWidth)
+                val horizontalLazyGridItemWidth = maxWidth * horizontalLazyGridItemWidthFactor
+
+                val lazyGridState = rememberLazyGridState()
+                val snapLayoutInfoProvider =
+                    remember(lazyGridState) {
+                        SnapLayoutInfoProvider(
+                            lazyGridState = lazyGridState,
+                            positionInLayout = { layoutSize, itemSize ->
+                                (layoutSize * horizontalLazyGridItemWidthFactor / 2f - itemSize / 2f)
+                            },
+                        )
+                    }
+
+                LazyHorizontalGrid(
+                    state = lazyGridState,
+                    rows = GridCells.Fixed(4),
+                    flingBehavior = rememberSnapFlingBehavior(snapLayoutInfoProvider),
+                    contentPadding =
+                        WindowInsets.systemBars
+                            .only(WindowInsetsSides.Horizontal)
+                            .asPaddingValues(),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(ListItemHeight * 4),
+                ) {
+                    items(
+                        items = songItems,
+                        key = { it.id },
+                        contentType = { CONTENT_TYPE_CHARTS_SONG },
+                    ) { song ->
+                        YumaTrackRow(
+                            title = song.title,
+                            subtitle = song.artists.joinToString { it.name },
+                            thumbnailUrl = song.thumbnail,
+                            durationMs = (song.duration ?: 0) * 1000L,
+                            isExplicit = song.explicit,
+                            onClick = { onSongClick(song) },
+                            onLongClick = { onSongLongClick(song) },
+                            onMenuClick = { onMoreClick(song) },
+                            isActive = song.id == activeSongId,
+                            isPlaying = isPlaying,
+                            modifier = Modifier.width(horizontalLazyGridItemWidth),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

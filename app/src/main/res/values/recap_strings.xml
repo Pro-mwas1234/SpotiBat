@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rc_story_hey">hey there, %1$s!</string>
+    <string name="rc_story_journey_started">%1$s, you tuned into Yuma on</string>
+    <string name="rc_story_journey_listening">and since then you\'ve racked up</string>
+    <string name="rc_story_journey_bye">let\'s roll the tape!</string>
+    <string name="rc_story_tap">TAP IN!</string>
+    <string name="rc_story_month_is">%1$s hit</string>
+    <string name="rc_story_out_of_100">of a full 100%</string>
+    <string name="rc_story_weekday_at_this_time">and in this chapter,</string>
+    <string name="rc_story_weekday_favourite">was your go-to day to press play</string>
+    <string name="rc_story_more_than_second">more than your #2!</string>
+    <string name="rc_story_nothing_close">not even a contest!</string>
+    <string name="rc_story_again">Spin\nafter\nspin</string>
+    <string name="rc_story_this_artist">one\nartist…</string>
+    <string name="rc_story_recognize_artist">Spot this\nartist?</string>
+    <string name="rc_story_favorite_artist">your #1 artist this month!</string>
+    <string name="rc_story_favorite_artist_year">your #1 artist all year!</string>
+    <string name="rc_story_x_plays">x Plays</string>
+    <string name="rc_story_plays_bang">Plays!</string>
+    <string name="rc_story_might_recognize">You know\nthis one!</string>
+    <string name="rc_story_which_one">wait, which track…</string>
+    <string name="rc_story_hear_melody">Catch that\nmelody…</string>
+    <string name="rc_story_title_by">%1$s\nby %2$s</string>
+    <string name="rc_story_favourite_song">Your anthem\nthis month!!!</string>
+    <string name="rc_story_favourite_song_year">Your anthem\nthis year!!!</string>
+    <string name="rc_story_there_you_go">Look at that</string>
+    <string name="rc_story_thats_your">Your %1$s\nYuma Recap!</string>
+    <string name="rc_story_tap_finish">TAP TO WRAP UP</string>
+    <string name="rc_story_nav_cue">Tap or swipe</string>
+    <string name="rc_story_share">Share</string>
+
+    <string name="rc_story_rhythm_peak_month">Your peak month was</string>
+    <string name="rc_story_rhythm_time_of_day">You listened most in the</string>
+    <string name="rc_story_rhythm_vs_prev">vs previous period</string>
+
+    <string name="rc_story_habits_title">Your listening\nhabits</string>
+    <string name="rc_story_habits_active_days">out of %1$d days active</string>
+    <string name="rc_story_habits_streak">days in a row</string>
+    <string name="rc_story_habits_biggest_day">Biggest day: %1$s (%2$s)</string>
+    <string name="rc_story_habits_longest_session">Longest session: %1$s</string>
+
+    <string name="rc_story_repeat_label">ON REPEAT</string>
+    <string name="rc_story_repeat_title">Caught on loop</string>
+    <string name="rc_story_repeat_plays_on">plays on %1$s</string>
+
+    <string name="rc_story_discoveries_title">new tracks discovered</string>
+    <string name="rc_story_discoveries_time">%1$s spent exploring</string>
+
+    <string name="rc_story_card_top_artists">TOP ARTISTS</string>
+    <string name="rc_story_card_top_songs">TOP SONGS</string>
+    <string name="rc_story_card_total_minutes">%1$d min</string>
+    <string name="rc_story_card_number_one">#1 TRACK · %1$s</string>
+    <string name="rc_story_card_top_moments">TOP MOMENTS</string>
+    <string name="rc_story_card_moment_artist">#1 ARTIST</string>
+    <string name="rc_story_card_moment_track">#1 TRACK</string>
+    <string name="rc_story_card_moment_album">#1 ALBUM</string>
+    <string name="rc_story_card_moment_genre">#1 GENRE</string>
+    <string name="rc_story_card_moment_empty">—</string>
+    <string name="rc_story_vinyl_top_songs">TOP 3 SONGS</string>
+    <string name="rc_story_vinyl_top_artists">TOP 3 ARTISTS</string>
+    <string name="rc_story_vinyl_top_albums">TOP 3 ALBUMS</string>
+    <string name="rc_story_vinyl_streak">%1$dd streak</string>
+
+    <string name="rc_story_top20_songs_cta">Top %1$d Songs</string>
+    <string name="rc_story_top20_artists_cta">Top %1$d Artists</string>
+    <string name="rc_story_top20_albums_cta">Top %1$d Albums</string>
+    <string name="rc_story_top20_songs_title">Your Top %1$d Songs</string>
+    <string name="rc_story_top20_artists_title">Your Top %1$d Artists</string>
+    <string name="rc_story_top20_albums_title">Your Top %1$d Albums</string>
+    <string name="rc_story_top20_monthly">Monthly breakdown</string>
+
+    <string name="rc_story_first_song_intro">It all started with</string>
+    <string name="rc_story_first_song_time">First played %1$s</string>
+
+    <string name="rc_story_minutes_label">MINUTES LISTENED</string>
+    <string name="rc_story_minutes_of_music">minutes of music</string>
+    <string name="rc_story_minutes_vs_prev">%1$s vs previous period</string>
+
+    <string name="rc_story_songs_label">TOP SONGS</string>
+    <string name="rc_story_countdown_rank">#%1$d SONG</string>
+    <string name="rc_story_countdown_peak_day">Peak day: %1$d plays</string>
+    <string name="rc_story_countdown_peak_month">Peak month: %1$s</string>
+
+    <string name="rc_story_albums_label">TOP ALBUMS</string>
+    <string name="rc_story_albums_title">Albums on rotation</string>
+    <string name="rc_story_albums_swipe">Swipe cards to preview</string>
+
+    <string name="rc_story_artist_deck_label">TOP 5 ARTISTS</string>
+
+    <string name="rc_story_genres_label">TOP GENRES</string>
+    <string name="rc_story_genres_title">Your #1 genre</string>
+    <string name="rc_story_genres_breakdown">GENRE MIX</string>
+    <string name="rc_story_vinyl_total_listening">TOTAL LISTENING</string>
+    <string name="rc_story_hide_profile">Hide profile</string>
+    <string name="rc_story_show_profile">Show profile</string>
+
+    <plurals name="rc_story_hours">
+        <item quantity="one">hour</item>
+        <item quantity="other">hours</item>
+    </plurals>
+    <plurals name="rc_story_minutes">
+        <item quantity="one">minute</item>
+        <item quantity="other">minutes</item>
+    </plurals>
+    <plurals name="rc_story_plays">
+        <item quantity="one">%1$d Play</item>
+        <item quantity="other">%1$d Plays</item>
+    </plurals>
+
+    <string name="onb_add_profile_picture">Add profile picture</string>
+    <string name="onb_profile_picture">Profile picture</string>
+    <string name="onb_card_id_of">ID CARD</string>
+    <string name="onb_card_profile_usr">LISTENER</string>
+    <string name="onb_card_of_name">ID CARD OF %1$s</string>
+
+    <string name="rc_home_entry_title">Your %1$d Recap is here!</string>
+    <string name="rc_home_entry_subtitle">%1$s listened</string>
+    <string name="rc_home_entry_dismiss">Dismiss recap</string>
+</resources>

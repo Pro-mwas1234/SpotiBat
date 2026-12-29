@@ -1,0 +1,225 @@
+/*
+ * YumaPlayer (2026) | Modified work by MuwMix
+ * ArchiveTune (2026) | Original work by © Rukamori
+ * GPL-3.0 License | Contributors: see git history
+ */
+
+package re.muwmix.yuma.ui.screens.yearinmusic
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.utils.makeTimeString
+
+@Composable
+internal fun RecapCardContent(
+    badge: String,
+    footer: String,
+    verticalArrangement: Arrangement.Vertical,
+    applySafeContentInsets: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .then(if (applySafeContentInsets) Modifier.windowInsetsPadding(WindowInsets.safeDrawing) else Modifier)
+                .padding(24.dp),
+        verticalArrangement = verticalArrangement,
+    ) {
+        RecapBadge(text = badge)
+        content()
+        Text(
+            text = footer,
+            style = MaterialTheme.typography.labelMedium,
+            color = RecapCream.copy(alpha = 0.58f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+@Composable
+internal fun HeroMetricTile(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(RecapTokens.SectionRadius))
+                .background(RecapCream.copy(alpha = 0.13f))
+                .border(
+                    width = 1.dp,
+                    color = RecapCream.copy(alpha = 0.14f),
+                    shape = RoundedCornerShape(RecapTokens.SectionRadius),
+                ).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = RecapCream.copy(alpha = 0.66f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Black,
+            color = RecapCream,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+@Composable
+internal fun RankedArtistRow(
+    rank: Int,
+    artist: Artist,
+    modifier: Modifier = Modifier,
+) {
+    val imageModel = rememberShareSafeImageRequest(artist.artist.thumbnailUrl)
+
+    RankedRowContainer(modifier = modifier) {
+        RankNumber(rank = rank, color = RecapRed)
+        AsyncImage(
+            model = imageModel,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier =
+                Modifier
+                    .size(46.dp)
+                    .clip(CircleShape),
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = artist.artist.name,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = RecapCream,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val context = LocalContext.current
+            Text(
+                text = makeTimeString(artist.timeListened?.toLong(), context),
+                style = MaterialTheme.typography.labelSmall,
+                color = RecapCream.copy(alpha = 0.58f),
+                maxLines = 1,
+            )
+        }
+        Text(
+            text = pluralStringResource(R.plurals.n_time, artist.songCount, artist.songCount),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = RecapRed,
+        )
+    }
+}
+@Composable
+internal fun RankedAlbumRow(
+    rank: Int,
+    album: Album,
+) {
+    val imageModel = rememberShareSafeImageRequest(album.thumbnailUrl)
+    val context = LocalContext.current
+    val artistNames =
+        remember(album.artists) {
+            album.artists.take(2).joinToString(" / ") { it.name }
+        }
+
+    RankedRowContainer {
+        RankNumber(rank = rank, color = RecapYellow)
+        AsyncImage(
+            model = imageModel,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier =
+                Modifier
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(12.dp)),
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = album.album.title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = RecapCream,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = artistNames.ifBlank { makeTimeString(album.timeListened, context) },
+                style = MaterialTheme.typography.labelSmall,
+                color = RecapCream.copy(alpha = 0.58f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Text(
+            text = makeTimeString(album.timeListened, context),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = RecapYellow,
+        )
+    }
+}
+@Composable
+internal fun RankedRowContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(RecapTokens.ItemRadius))
+                .background(RecapSurfaceHigh.copy(alpha = 0.82f))
+                .border(
+                    width = 1.dp,
+                    color = RecapCream.copy(alpha = 0.08f),
+                    shape = RoundedCornerShape(RecapTokens.ItemRadius),
+                ).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        content = content,
+    )
+}

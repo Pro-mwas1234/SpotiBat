@@ -1,0 +1,113 @@
+/*
+ * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
+ */
+
+package re.muwmix.yuma.ui.player.lyrics_0
+
+import android.util.Log
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import re.muwmix.yuma.ui.component.YumaPopupSheet
+import re.muwmix.yuma.ui.player.lyrics_0.menu.LyricsMenuEdit
+import re.muwmix.yuma.ui.player.lyrics_0.menu.LyricsMenuMain
+import re.muwmix.yuma.ui.player.lyrics_0.menu.LyricsMenuProviders
+import re.muwmix.yuma.ui.player.lyrics_0.menu.LyricsMenuSyncOffset
+import re.muwmix.yuma.ui.player.lyrics_0.menu.LyricsMenuTranslate
+import re.muwmix.yuma.ui.player.player_0.buttons.LyricsMenuScreen
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.state.PlayerUiState
+
+@Composable
+fun LyricsOptionsMenu(
+    isVisible: Boolean,
+    onDismiss: () -> Unit,
+    onAction: (PlayerAction) -> Unit,
+    state: PlayerUiState,
+    modifier: Modifier = Modifier,
+) {
+    var currentScreen by remember { mutableStateOf(LyricsMenuScreen.MAIN) }
+
+    LaunchedEffect(isVisible) {
+        Log.d("SpotLyrics", "LyricsOptionsMenu: isVisible = $isVisible")
+    }
+
+    val isTranslating = state.isAiTranslating || state.isStandardTranslating
+    LaunchedEffect(isTranslating) {
+        if (!isTranslating && state.aiTranslationError == null && currentScreen == LyricsMenuScreen.TRANSLATE) {
+            currentScreen = LyricsMenuScreen.MAIN
+        }
+    }
+
+    YumaPopupSheet(
+        visible = isVisible,
+        onDismiss = onDismiss,
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        onDismissFinished = {
+            currentScreen = LyricsMenuScreen.MAIN
+        },
+    ) {
+        BackHandler(enabled = isVisible && currentScreen != LyricsMenuScreen.MAIN) {
+            currentScreen = LyricsMenuScreen.MAIN
+        }
+
+        AnimatedContent(
+            targetState = currentScreen,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false),
+            transitionSpec = {
+                if (targetState != LyricsMenuScreen.MAIN) {
+                    (slideInHorizontally { it } + fadeIn()) togetherWith (slideOutHorizontally { -it } + fadeOut())
+                } else {
+                    (slideInHorizontally { -it } + fadeIn()) togetherWith (slideOutHorizontally { it } + fadeOut())
+                }.using(SizeTransform(clip = true))
+            },
+            label = "LyricsMenuTransition"
+        ) { screen ->
+            when (screen) {
+                LyricsMenuScreen.MAIN -> LyricsMenuMain(
+                    state = state,
+                    onAction = onAction,
+                    onDismiss = onDismiss,
+                    onNavigateTo = { currentScreen = it }
+                )
+                LyricsMenuScreen.EDIT -> LyricsMenuEdit(
+                    state = state,
+                    onAction = onAction,
+                    onBack = { currentScreen = LyricsMenuScreen.MAIN }
+                )
+                LyricsMenuScreen.TRANSLATE -> LyricsMenuTranslate(
+                    state = state,
+                    onAction = onAction,
+                    onBack = { currentScreen = LyricsMenuScreen.MAIN }
+                )
+                LyricsMenuScreen.SYNC_OFFSET -> LyricsMenuSyncOffset(
+                    state = state,
+                    onAction = onAction,
+                    onBack = { currentScreen = LyricsMenuScreen.MAIN }
+                )
+                LyricsMenuScreen.PROVIDERS -> LyricsMenuProviders(
+                    state = state,
+                    onAction = onAction,
+                    onBack = { currentScreen = LyricsMenuScreen.MAIN }
+                )
+            }
+        }
+    }
+}

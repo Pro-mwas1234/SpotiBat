@@ -1,0 +1,76 @@
+/*
+ * YumaPlayer (2026) | Modified work by MuwMix
+ * ArchiveTune (2026) | Original work by © Rukamori
+ * GPL-3.0 License | Contributors: see git history
+ */
+
+package re.muwmix.yuma.playback.queues
+
+import androidx.media3.common.MediaItem
+import kotlinx.coroutines.Dispatchers.IO
+import kotlinx.coroutines.withContext
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.models.MediaMetadata
+
+class YouTubeAlbumRadio(
+    internal val playlistId: String,
+) : Queue {
+    override val preloadItem: MediaMetadata? = null
+    override val isAutomaticStream: Boolean = false
+    override val isNextPageAutomatic: Boolean = true
+
+    private val endpoint: WatchEndpoint
+        get() =
+            WatchEndpoint(
+                playlistId = playlistId,
+                params = "wAEB",
+            )
+
+    internal var albumSongCount = 0
+    internal var continuation: String? = null
+    internal var firstTimeLoaded: Boolean = false
+
+    internal constructor(
+        playlistId: String,
+        albumSongCount: Int,
+        continuation: String?,
+        firstTimeLoaded: Boolean,
+    ) : this(playlistId) {
+        this.albumSongCount = albumSongCount
+        this.continuation = continuation
+        this.firstTimeLoaded = firstTimeLoaded
+    }
+
+    override suspend fun getInitialStatus(): Queue.Status =
+        withContext(IO) {
+            val albumSongs = YouTube.albumSongs(playlistId).getOrThrow()
+            albumSongCount = albumSongs.size
+            Queue.Status(
+                title =
+                    albumSongs
+                        .first()
+                        .album
+                        ?.name
+                        .orEmpty(),
+                items = albumSongs.map { it.toMediaItem() },
+                mediaItemIndex = 0,
+                originRoute = "online_playlist/$playlistId",
+            )
+        }
+
+    override fun hasNextPage(): Boolean = !firstTimeLoaded || continuation != null
+
+    override suspend fun nextPage(): List<MediaItem> =
+        withContext(IO) {
+            val nextResult = YouTube.next(endpoint, continuation).getOrThrow()
+            continuation = nextResult.continuation
+            if (!firstTimeLoaded) {
+                firstTimeLoaded = true
+                nextResult.items.subList(albumSongCount, nextResult.items.size).map { it.toMediaItem() }
+            } else {
+                nextResult.items.map { it.toMediaItem() }
+            }
+        }
+}

@@ -1,0 +1,210 @@
+name: Bug Report
+description: Report a reproducible bug or crash in YumaPlayer
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve YumaPlayer!
+
+        Before submitting, verify the bug on the latest Canary build whenever possible. Stable releases may already contain fixes available in newer Canary builds.
+
+  - type: checkboxes
+    id: pre-submission-checklist
+    attributes:
+      label: Required pre-submission checklist
+      description: Reports that skip these checks are difficult to triage and may be closed.
+      options:
+        - label: I have searched existing issues to ensure this is not a duplicate.
+          required: true
+        - label: This report describes one specific bug, not multiple unrelated problems.
+          required: true
+        - label: The issue title names the affected area and broken behavior clearly.
+          required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: How severe is this issue?
+      options:
+        - Crash
+        - Broken feature
+        - Visual/UI glitch
+    validations:
+      required: true
+
+  - type: dropdown
+    id: build-source
+    attributes:
+      label: Build source
+      description: Where did you install this build from?
+      options:
+        - GitHub Release
+        - Canary / Nightly
+        - F-Droid
+        - Self-built / Debug
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: YumaPlayer version & build
+      description: Found in Settings -> About, or commit hash / APK name.
+      placeholder: "Example: 1.2.0-Canary, commit c09ded0, or 1.2.0-RC.4"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: nightly-verification
+    attributes:
+      label: Canary verification
+      description: Did you reproduce this bug on the latest Canary / Nightly build?
+      options:
+        - Yes, reproduced on the latest Canary build
+        - No, tested only on Stable / Release
+        - Cannot test on Canary (e.g., startup crash)
+    validations:
+      required: true
+
+  - type: input
+    id: canary-build-info
+    attributes:
+      label: Canary commit hash / build link (or reason if Stable-only)
+      description: Provide the Canary commit hash / workflow run URL, or explain why you could not test on Canary.
+      placeholder: "Example: commit c09ded0 / https://github.com/MuwMx/YumaPlayer/actions/runs/... or 'F-Droid only'"
+
+  - type: dropdown
+    id: account-status
+    attributes:
+      label: Account status
+      description: Select your YouTube / YouTube Music account state in the app.
+      options:
+        - Signed out
+        - Free
+        - Premium
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected area
+      description: Select the main area where the bug happens.
+      options:
+        - Music player / now playing / miniplayer
+        - Playback queue / radio / cache
+        - Library / playlists / local media / FLAC
+        - Search / browse / YouTube data
+        - Lyrics / translation / sync
+        - UI / canvas animations / Haze glass / theme
+        - Settings / appearance / sound
+        - Integrations / Spotify / Discord / Last.fm
+        - Crash / startup / performance
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Reproducibility
+      description: How often can you reproduce this bug?
+      options:
+        - Every time
+        - Often
+        - Sometimes
+        - Rarely
+        - Once, with logs or crash evidence
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: audio-context
+    attributes:
+      label: Audio features active during the bug (optional)
+      description: Check any audio processing features enabled when the issue occurred.
+      options:
+        - label: Crossfade
+        - label: Crossmix
+        - label: Automix
+        - label: YumaPass
+        - label: External EQ (e.g. Poweramp EQ)
+
+  - type: textarea
+    id: reproduction-steps
+    attributes:
+      label: Steps to reproduce
+      description: Provide exact step-by-step instructions.
+      placeholder: |
+        1. Open YumaPlayer.
+        2. Go to ...
+        3. Tap ...
+        4. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior-comparison
+    attributes:
+      label: Expected vs actual behavior
+      description: Describe what should happen and what actually happens.
+      placeholder: |
+        Expected:
+
+        Actual:
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Crash trace (recommended)
+      description: |
+        Strongly recommended for playback, network, crash, and sync bugs.
+        1. Reproduce the bug, then open the in-app Logs screen (`Settings -> About / Logs`) and export the `.txt`/`.log` file.
+        2. **Startup crashes (in-app Logs inaccessible):** capture the crash trace using **LogFox**, **Shizuku**, or `adb logcat -d *:E > crash.txt`.
+        3. Drag & drop the exported log file here, or paste the relevant stack trace below. Remove any private tokens or account identifiers.
+      placeholder: "Drag & drop log file here, or paste relevant log/logcat output..."
+
+  - type: textarea
+    id: visual-evidence
+    attributes:
+      label: Screenshots or screen recordings (optional)
+      description: Drag and drop screenshots or screen recordings showing UI/rendering bugs.
+      placeholder: "Drop files here or describe the visual issue."
+
+  - type: dropdown
+    id: android-version
+    attributes:
+      label: Android version
+      options:
+        - Android 17
+        - Android 16
+        - Android 15
+        - Android 14
+        - Android 13
+        - Android 12
+        - Android 11
+        - Android 10 or older
+        - Custom ROM
+    validations:
+      required: true
+
+  - type: input
+    id: device-model
+    attributes:
+      label: Device model
+      description: Include manufacturer, model, and ROM if relevant.
+      placeholder: "Example: Samsung Galaxy S23, Pixel 7, Xiaomi (HyperOS)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Mention background animation type, Haze blur state, network type (Wi-Fi/cellular), VPN, or audio formats.
+      placeholder: "Example: Happens only when Particles animation is active and blur is enabled."

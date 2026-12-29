@@ -1,0 +1,513 @@
+/*
+ * YumaPlayer (2026) | Modified work by MuwMix
+ * ArchiveTune (2026) | Original work by © Rukamori
+ * GPL-3.0 License | Contributors: see git history
+ */
+
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+package re.muwmix.yuma.ui.screens.settings
+
+import android.app.Activity
+import android.content.Intent
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import re.muwmix.yuma.ui.component.YumaTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import re.muwmix.yuma.ui.component.YumaAlertDialog
+import re.muwmix.yuma.ui.component.YumaPopupSheet
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.InnerTubeCookieKey
+import re.muwmix.yuma.constants.PoTokenGvsKey
+import re.muwmix.yuma.constants.PoTokenPlayerKey
+import re.muwmix.yuma.constants.PoTokenSourceUrlKey
+import re.muwmix.yuma.constants.UseVisitorDataKey
+import re.muwmix.yuma.constants.VisitorDataKey
+import re.muwmix.yuma.constants.WebClientPoTokenEnabledKey
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.PreferenceGroupTitle
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.ui.screens.settings.PoTokenState
+import re.muwmix.yuma.ui.screens.settings.PoTokenViewModel
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+
+private const val DEFAULT_EXTRACT_URL = "https://youtube.com/account"
+
+private val SUPPORTED_CLIENTS =
+    listOf(
+        "web",
+        "mweb",
+        "web_safari",
+        "web_embedded",
+        "web_creator",
+        "web_music",
+    )
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun PoTokenScreen(
+    navController: NavController,
+    viewModel: PoTokenViewModel = hiltViewModel(),
+) {
+    val context = LocalContext.current
+    val clipboardManager = LocalClipboardManager.current
+    val tokenState by viewModel.state.collectAsState()
+    var showRegenerateSheet by remember { mutableStateOf(false) }
+    var showCookieBypassDialog by remember { mutableStateOf(false) }
+
+    var (webClientPoTokenEnabled, onWebClientPoTokenEnabledChange) =
+        rememberPreference(
+            WebClientPoTokenEnabledKey,
+            defaultValue = false,
+        )
+    var (useVisitorData, onUseVisitorDataChange) =
+        rememberPreference(
+            UseVisitorDataKey,
+            defaultValue = false,
+        )
+    var (sourceUrl, onSourceUrlChange) =
+        rememberPreference(
+            PoTokenSourceUrlKey,
+            defaultValue = "",
+        )
+    var (storedGvsToken, onStoredGvsTokenChange) =
+        rememberPreference(
+            PoTokenGvsKey,
+            defaultValue = "",
+        )
+    var (storedPlayerToken, onStoredPlayerTokenChange) =
+        rememberPreference(
+            PoTokenPlayerKey,
+            defaultValue = "",
+        )
+    var (storedVisitorData, onStoredVisitorDataChange) =
+        rememberPreference(
+            VisitorDataKey,
+            defaultValue = "",
+        )
+    val (innerTubeCookie, onInnerTubeCookieChange) =
+        rememberPreference(
+            InnerTubeCookieKey,
+            defaultValue = "",
+        )
+
+    val extractionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartActivityForResult(),
+        ) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val data = result.data
+                val gvsToken = data?.getStringExtra(PoTokenExtractionActivity.EXTRA_GVS_TOKEN).orEmpty()
+                val playerToken = data?.getStringExtra(PoTokenExtractionActivity.EXTRA_PLAYER_TOKEN).orEmpty()
+                val visitorData = data?.getStringExtra(PoTokenExtractionActivity.EXTRA_VISITOR_DATA).orEmpty()
+
+                if (gvsToken.isNotBlank() && playerToken.isNotBlank() && visitorData.isNotBlank()) {
+                    viewModel.onTokensExtracted(
+                        visitorData = visitorData,
+                        poToken = gvsToken,
+                        playerToken = playerToken,
+                    )
+                } else {
+                    viewModel.onExtractionError(context.getString(R.string.token_generation_failed))
+                }
+            } else {
+                val error = result.data?.getStringExtra(PoTokenExtractionActivity.EXTRA_ERROR).orEmpty()
+                if (error.isNotBlank()) {
+                    viewModel.onExtractionError(error)
+                }
+            }
+        }
+
+    val launchExtraction: () -> Unit = {
+        viewModel.resetState()
+        val launchUrl = sourceUrl.takeIf { it.isNotBlank() } ?: DEFAULT_EXTRACT_URL
+        val intent =
+            Intent(context, PoTokenExtractionActivity::class.java).apply {
+                putExtra(PoTokenExtractionActivity.EXTRA_SOURCE_URL, launchUrl)
+            }
+        extractionLauncher.launch(intent)
+    }
+
+    val hasCookie = innerTubeCookie.isNotBlank()
+
+    LaunchedEffect(tokenState) {
+        when (val state = tokenState) {
+            is PoTokenState.Success -> {
+                onStoredGvsTokenChange(state.gvsToken)
+                onStoredPlayerTokenChange(state.playerToken)
+                onStoredVisitorDataChange(state.visitorData)
+                Toast.makeText(context, R.string.tokens_generated, Toast.LENGTH_SHORT).show()
+            }
+
+            is PoTokenState.Error -> {
+                Toast.makeText(context, state.message, Toast.LENGTH_LONG).show()
+            }
+
+            else -> {}
+        }
+    }
+
+    val displayGvsToken =
+        when (val s = tokenState) {
+            is PoTokenState.Success -> s.gvsToken
+            else -> storedGvsToken
+        }
+    val displayPlayerToken =
+        when (val s = tokenState) {
+            is PoTokenState.Success -> s.playerToken
+            else -> storedPlayerToken
+        }
+    val displayVisitorData =
+        when (val s = tokenState) {
+            is PoTokenState.Success -> s.visitorData
+            else -> storedVisitorData
+        }
+
+    if (showCookieBypassDialog) {
+        YumaAlertDialog(
+            onDismissRequest = { showCookieBypassDialog = false },
+            title = { Text(stringResource(R.string.use_visitor_data)) },
+            text = { Text(stringResource(R.string.cookies_must_be_disabled)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onInnerTubeCookieChange("")
+                        onUseVisitorDataChange(true)
+                        showCookieBypassDialog = false
+                    },
+                ) {
+                    Text(stringResource(R.string.unlink_cookie_and_enable))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        onUseVisitorDataChange(true)
+                        showCookieBypassDialog = false
+                    },
+                ) {
+                    Text(stringResource(R.string.continue_with_visitor_data))
+                }
+            },
+        )
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        YumaSettingsScaffold(
+            title = { Text(stringResource(R.string.po_token_generation)) },
+            onBackClick = navController::navigateUp,
+            onBackLongClick = navController::backToMain,
+        ) {
+        PreferenceGroup {
+                item {
+                    SwitchPreference(
+                        title = { Text(stringResource(R.string.web_client_po_token)) },
+                        description = stringResource(R.string.web_client_po_token_desc),
+                        icon = { Icon(painterResource(R.drawable.token), null) },
+                        checked = webClientPoTokenEnabled,
+                        onCheckedChange = onWebClientPoTokenEnabledChange,
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = webClientPoTokenEnabled,
+                enter =
+                    expandVertically(
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                    ) + fadeIn(),
+                exit =
+                    shrinkVertically(
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                    ) + fadeOut(),
+            ) {
+                Column {
+                    PreferenceGroupTitle(
+                        title = stringResource(R.string.generated_tokens),
+                    )
+
+                    SelectableTokenCard(
+                        label = stringResource(R.string.po_token_gvs),
+                        token = displayGvsToken,
+                        onCopy = {
+                            clipboardManager.setText(AnnotatedString(displayGvsToken))
+                            Toast.makeText(context, R.string.token_copied, Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+
+                    SelectableTokenCard(
+                        label = stringResource(R.string.po_token_player),
+                        token = displayPlayerToken,
+                        onCopy = {
+                            clipboardManager.setText(AnnotatedString(displayPlayerToken))
+                            Toast.makeText(context, R.string.token_copied, Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+
+                    SelectableTokenCard(
+                        label = stringResource(R.string.visitor_data),
+                        token = displayVisitorData,
+                        onCopy = {
+                            clipboardManager.setText(AnnotatedString(displayVisitorData))
+                            Toast.makeText(context, R.string.token_copied, Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+
+                    PreferenceGroupTitle(
+                        title = stringResource(R.string.supported_clients),
+                    )
+
+                    FlowRow(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        SUPPORTED_CLIENTS.forEach { client ->
+                            AssistChip(
+                                onClick = {},
+                                label = {
+                                    Text(
+                                        text = client,
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
+                                },
+                                colors =
+                                    AssistChipDefaults.assistChipColors(
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    ),
+                            )
+                        }
+                    }
+
+                    PreferenceGroup(title = stringResource(R.string.token_settings)) {
+                        item {
+                            SwitchPreference(
+                                title = { Text(stringResource(R.string.use_visitor_data)) },
+                                description = stringResource(R.string.use_visitor_data_desc),
+                                icon = { Icon(painterResource(R.drawable.person), null) },
+                                checked = useVisitorData,
+                                onCheckedChange = { enabled ->
+                                    if (enabled && hasCookie) {
+                                        showCookieBypassDialog = true
+                                    } else {
+                                        onUseVisitorDataChange(enabled)
+                                    }
+                                },
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    ExtendedFloatingActionButton(
+                        onClick = {
+                            showRegenerateSheet = true
+                        },
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        shape = MaterialTheme.shapes.medium,
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.sync),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
+                        text = {
+                            Text(
+                                text = stringResource(R.string.regenerate),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        },
+                    )
+
+                    Spacer(Modifier.height(24.dp))
+                }
+            }
+        }
+
+        YumaPopupSheet(
+            visible = showRegenerateSheet,
+            onDismiss = { showRegenerateSheet = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            Text(
+                text = stringResource(R.string.source_url),
+                style = MaterialTheme.typography.titleMedium,
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            YumaTextField(
+                value = sourceUrl,
+                onValueChange = onSourceUrlChange,
+                label = { Text(stringResource(R.string.source_url)) },
+                placeholder = { Text(stringResource(R.string.source_url_placeholder)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Spacer(Modifier.height(16.dp))
+
+            YumaButton(
+                onClick = {
+                    showRegenerateSheet = false
+                    launchExtraction()
+                },
+                variant = YumaButtonVariant.Primary,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.regenerate_token))
+            }
+
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun SelectableTokenCard(
+    label: String,
+    token: String,
+    onCopy: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalYumaColors.current
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .yumaGlassCard(
+                shape = MaterialTheme.shapes.medium,
+                backgroundColor = colors.glassBackground,
+                borderColor = colors.glassBorder,
+            ),
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.height(6.dp))
+                SelectionContainer {
+                    Text(
+                        text = token.ifBlank { "—" },
+                        style =
+                            MaterialTheme.typography.bodySmall.copy(
+                                fontFamily = FontFamily.Monospace,
+                            ),
+                        color =
+                            if (token.isBlank()) {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            if (token.isNotBlank()) {
+                Spacer(Modifier.width(8.dp))
+                IconButton(
+                    onClick = onCopy,
+                    onLongClick = onCopy,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.copy),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}

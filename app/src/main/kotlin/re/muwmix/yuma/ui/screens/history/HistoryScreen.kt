@@ -1,0 +1,610 @@
+/*
+ * YumaPlayer (2026) | Modified work by MuwMix
+ * ArchiveTune (2026) | Original work by © Rukamori
+ * GPL-3.0 License | Contributors: see git history
+ */
+
+@file:OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+)
+
+package re.muwmix.yuma.ui.screens.history
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
+import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.delay
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.HistorySource
+import re.muwmix.yuma.constants.InnerTubeCookieKey
+import re.muwmix.yuma.db.entities.EventWithSong
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.pages.HistoryPage
+import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.playback.queues.YouTubeQueue
+import re.muwmix.yuma.ui.component.HideOnScrollFAB
+import re.muwmix.yuma.ui.component.IconButton as AppIconButton
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.TopSearch
+import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
+import re.muwmix.yuma.ui.component.asScrollContract
+import re.muwmix.yuma.ui.component.rememberCollapseProgress
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.menu.SelectionMediaMetadataMenu
+import re.muwmix.yuma.ui.menu.SongMenu
+import re.muwmix.yuma.ui.menu.YouTubeSongMenu
+import re.muwmix.yuma.ui.screens.history.HistoryOverviewCard
+import re.muwmix.yuma.ui.screens.history.HistorySelectionToolbar
+import re.muwmix.yuma.ui.screens.history.LocalHistoryFeed
+import re.muwmix.yuma.ui.screens.history.RemoteHistoryFeed
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.ui.screens.history.DateAgo
+import re.muwmix.yuma.ui.screens.history.HistoryViewModel
+import re.muwmix.yuma.ui.screens.history.RemoteHistoryUiState
+
+@Composable
+fun HistoryScreen(
+    navController: NavController,
+    viewModel: HistoryViewModel = hiltViewModel(),
+) {
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val menuState = LocalMenuState.current
+    val haptics = rememberYumaHaptics()
+    val animationsDisabled = LocalAnimationsDisabled.current
+    val playerConnection = LocalPlayerConnection.current ?: return
+    val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
+    val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+
+    val historySource by viewModel.historySource.collectAsStateWithLifecycle()
+    val events by viewModel.events.collectAsStateWithLifecycle()
+    val remoteHistoryState by viewModel.remoteHistoryState.collectAsStateWithLifecycle()
+
+    val innerTubeCookie by rememberPreference(InnerTubeCookieKey, "")
+    val isLoggedIn =
+        remember(innerTubeCookie) {
+            hasYouTubeLoginCookie(innerTubeCookie)
+        }
+
+    var isSearching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue())
+    }
+    var selectedEventIds by rememberSaveable { mutableStateOf(emptyList<Long>()) }
+
+    val focusRequester = remember { FocusRequester() }
+    val localListState = rememberLazyListState()
+    val remoteListState = rememberLazyListState()
+    val fabGlassState = rememberGlassState()
+
+    val searchQuery = query.text.trim()
+    val showSearchBar = isSearching || searchQuery.isNotBlank()
+    val selectedEventIdSet by remember(selectedEventIds) {
+        derivedStateOf { selectedEventIds.toSet() }
+    }
+
+    val filteredEvents =
+        remember(events, searchQuery) {
+            filterLocalEvents(events, searchQuery)
+        }
+    val localVisibleEvents =
+        remember(filteredEvents) {
+            filteredEvents.values.flatten()
+        }
+    val localVisibleEventIds =
+        remember(localVisibleEvents) {
+            localVisibleEvents.map { it.event.id }
+        }
+    val localVisibleEventIdSet by remember(localVisibleEventIds) {
+        derivedStateOf { localVisibleEventIds.toSet() }
+    }
+    val selectedSongs =
+        remember(localVisibleEvents, selectedEventIdSet) {
+            localVisibleEvents.filter { it.event.id in selectedEventIdSet }
+        }
+    val selectedHistoryEventIds =
+        remember(selectedSongs) {
+            selectedSongs.map { it.event.id }
+        }
+    val selectionCount = selectedSongs.size
+
+    val filteredRemoteSections =
+        remember(remoteHistoryState, searchQuery) {
+            when (remoteHistoryState) {
+                is RemoteHistoryUiState.Success -> {
+                    filterRemoteSections(
+                        (remoteHistoryState as RemoteHistoryUiState.Success).page.sections.orEmpty(),
+                        searchQuery,
+                    )
+                }
+
+                else -> {
+                    emptyList()
+                }
+            }
+        }
+    val remoteVisibleSongs =
+        remember(filteredRemoteSections) {
+            filteredRemoteSections.flatMap { it.songs }
+        }
+    val availableSources =
+        remember(isLoggedIn) {
+            if (isLoggedIn) {
+                listOf(HistorySource.LOCAL, HistorySource.REMOTE)
+            } else {
+                listOf(HistorySource.LOCAL)
+            }
+        }
+    val activeListState = if (historySource == HistorySource.REMOTE) remoteListState else localListState
+    val collapseProgressState = rememberCollapseProgress(activeListState)
+    val motionDuration = if (animationsDisabled) 0 else 220
+
+    val clearSelection =
+        remember {
+            { selectedEventIds = emptyList() }
+        }
+    val resetSearch =
+        remember(focusManager) {
+            {
+                isSearching = false
+                query = TextFieldValue()
+                focusManager.clearFocus()
+            }
+        }
+
+    val dateAgoToString: (DateAgo) -> String =
+        remember(context) {
+            { dateAgo ->
+                when (dateAgo) {
+                    DateAgo.Today -> context.getString(R.string.today)
+                    DateAgo.Yesterday -> context.getString(R.string.yesterday)
+                    DateAgo.ThisWeek -> context.getString(R.string.this_week)
+                    DateAgo.LastWeek -> context.getString(R.string.last_week)
+                    is DateAgo.Other -> dateAgo.date.format(DateTimeFormatter.ofPattern("yyyy/MM"))
+                }
+            }
+        }
+
+    val currentSourceLabel =
+        stringResource(
+            if (historySource == HistorySource.LOCAL) {
+                R.string.local_history
+            } else {
+                R.string.remote_history
+            },
+        )
+    val currentSourceSummary =
+        stringResource(
+            if (historySource == HistorySource.LOCAL) {
+                R.string.history_local_summary
+            } else {
+                R.string.history_remote_summary
+            },
+        )
+    val currentVisibleCount =
+        if (historySource == HistorySource.REMOTE) {
+            remoteVisibleSongs.size
+        } else {
+            localVisibleEvents.size
+        }
+
+    val historyOverviewCard: @Composable () -> Unit = {
+        HistoryOverviewCard(
+            title = currentSourceLabel,
+            subtitle = currentSourceSummary,
+            visibleSongCount = currentVisibleCount,
+            availableSources = availableSources,
+            currentSource = historySource,
+            onSourceChange = { newSource ->
+                if (newSource == historySource) return@HistoryOverviewCard
+
+                viewModel.historySource.value = newSource
+                if (newSource == HistorySource.REMOTE) {
+                    when (remoteHistoryState) {
+                        is RemoteHistoryUiState.Error -> {
+                            viewModel.fetchRemoteHistory() // error: fetch with loading (user expects feedback)
+                        }
+
+                        is RemoteHistoryUiState.Empty -> {
+                            viewModel.enqueueSilentFetch() // empty: try silent fetch
+                        }
+
+                        else -> {
+                            // Already has data: no fetch needed
+                        }
+                    }
+                }
+            },
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+        )
+    }
+
+    val historyContent: @Composable (Dp) -> Unit = { topPadding ->
+        Crossfade(
+            targetState = historySource,
+            animationSpec = tween(durationMillis = motionDuration),
+            label = "HistorySourceContent",
+        ) { source ->
+            when (source) {
+                HistorySource.REMOTE -> {
+                    RemoteHistoryFeed(
+                        listState = remoteListState,
+                        topPadding = topPadding,
+                        headerContent = historyOverviewCard,
+                        remoteHistoryState = remoteHistoryState,
+                        filteredSections = filteredRemoteSections,
+                        isPlaying = isPlaying,
+                        activeMediaId = mediaMetadata?.id,
+                        navController = navController,
+                        onRetry = viewModel::fetchRemoteHistory,
+                        onSongMenu = { song ->
+                            menuState.show {
+                                YouTubeSongMenu(
+                                    song = song,
+                                    navController = navController,
+                                    onDismiss = menuState::dismiss,
+                                )
+                            }
+                        },
+                        onSongClick = { song ->
+                            if (song.id == mediaMetadata?.id) {
+                                playerConnection.player.togglePlayPause()
+                            } else {
+                                playerConnection.playQueue(
+                                    YouTubeQueue.radio(song.toMediaMetadata()),
+                                )
+                            }
+                        },
+                    )
+                }
+
+                HistorySource.LOCAL -> {
+                    LocalHistoryFeed(
+                        listState = localListState,
+                        topPadding = topPadding,
+                        headerContent = historyOverviewCard,
+                        filteredEvents = filteredEvents,
+                        visibleEvents = localVisibleEvents,
+                        isSearchActive = searchQuery.isNotBlank(),
+                        selectedEventIds = selectedEventIdSet,
+                        isPlaying = isPlaying,
+                        activeMediaId = mediaMetadata?.id,
+                        dateAgoToString = dateAgoToString,
+                        navController = navController,
+                        onToggleSelection = { eventId ->
+                            selectedEventIds =
+                                if (eventId in selectedEventIdSet) {
+                                    selectedEventIds - eventId
+                                } else {
+                                    selectedEventIds + eventId
+                                }
+                        },
+                        onStartSelection = { eventId ->
+                            haptics.longPress()
+                            if (eventId !in selectedEventIdSet) {
+                                selectedEventIds = selectedEventIds + eventId
+                            }
+                        },
+                        onSongMenu = { event ->
+                            menuState.show {
+                                SongMenu(
+                                    originalSong = event.song,
+                                    event = event.event,
+                                    navController = navController,
+                                    onDismiss = menuState::dismiss,
+                                )
+                            }
+                        },
+                        onSongClick = { dateAgo, songsForDate, index, event ->
+                            if (event.song.id == mediaMetadata?.id) {
+                                playerConnection.player.togglePlayPause()
+                            } else {
+                                playerConnection.playQueue(
+                                    ListQueue(
+                                        title = dateAgoToString(dateAgo),
+                                        items = songsForDate.map { it.song.toMediaItem() },
+                                        startIndex = index,
+                                    ),
+                                )
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(isSearching) {
+        if (isSearching) {
+            focusRequester.requestFocus()
+        }
+    }
+
+    LaunchedEffect(historySource, isLoggedIn) {
+        if (!isLoggedIn && historySource == HistorySource.REMOTE) {
+            viewModel.historySource.value = HistorySource.LOCAL
+        }
+        if (historySource != HistorySource.LOCAL && selectedEventIds.isNotEmpty()) {
+            selectedEventIds = emptyList()
+        }
+    }
+
+    LaunchedEffect(localVisibleEventIds) {
+        if (selectedEventIds.any { it !in localVisibleEventIdSet }) {
+            selectedEventIds = selectedEventIds.filter(localVisibleEventIdSet::contains)
+        }
+    }
+
+    // A. When screen opens + user is logged in → fetch remote history in background
+    LaunchedEffect("prefetch", isLoggedIn) {
+        if (!isLoggedIn) return@LaunchedEffect
+        if (remoteHistoryState is RemoteHistoryUiState.Success) return@LaunchedEffect
+        delay(1_000) // wait for screen
+
+        viewModel.fetchRemoteHistorySilent()
+    }
+
+    // B. When playback sync happens → retry with backoff
+    LaunchedEffect("sync", isLoggedIn) {
+        YouTube.historySyncEvent.collect {
+            if (!isLoggedIn) return@collect
+
+            // Retry 3 times with increasing delay (handles slow internet)
+            repeat(3) { attempt ->
+                delay(3000L * (attempt + 1)) // 3s, 6s, 9s
+                viewModel.fetchRemoteHistorySilent()
+                if (remoteHistoryState is RemoteHistoryUiState.Success) return@collect
+            }
+        }
+    }
+
+    BackHandler(enabled = showSearchBar) {
+        resetSearch()
+    }
+
+    BackHandler(enabled = selectionCount > 0 && !showSearchBar) {
+        clearSelection()
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        YumaCollapsingScaffold(
+            title =
+                if (selectionCount > 0) {
+                    pluralStringResource(R.plurals.n_song, selectionCount, selectionCount)
+                } else {
+                    stringResource(R.string.history)
+                },
+            onBack = {
+                if (selectionCount > 0) {
+                    clearSelection()
+                } else {
+                    navController.navigateUp()
+                }
+            },
+            onBackLongClick = {
+                if (selectionCount == 0) {
+                    navController.backToMain()
+                }
+            },
+            progressProvider = { collapseProgressState.value },
+            actions = {
+                if (selectionCount == 0) {
+                    AppIconButton(
+                        onClick = { isSearching = true },
+                        onLongClick = {},
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_search),
+                            contentDescription = null,
+                        )
+                    }
+                }
+            },
+        ) { headerPadding ->
+            Box(modifier = Modifier.fillMaxSize().glassRoot(fabGlassState)) {
+                if (!showSearchBar) {
+                    historyContent(headerPadding.calculateTopPadding())
+                }
+
+                HistorySelectionToolbar(
+                    visible = selectionCount > 0 && !showSearchBar && historySource == HistorySource.LOCAL,
+                    allVisibleSelected = localVisibleEvents.isNotEmpty() && selectionCount == localVisibleEvents.size,
+                    onToggleAll = {
+                        selectedEventIds =
+                            if (selectionCount == localVisibleEvents.size) {
+                                emptyList()
+                            } else {
+                                localVisibleEvents.map { it.event.id }
+                            }
+                    },
+                    onMoreClick = {
+                        menuState.show {
+                            SelectionMediaMetadataMenu(
+                                songSelection = selectedSongs.map { it.song.toMediaItem().metadata!! },
+                                onDismiss = menuState::dismiss,
+                                clearAction = clearSelection,
+                                currentItems = emptyList(),
+                                onRemoveFromHistory = {
+                                    viewModel.removeEventsFromHistory(selectedHistoryEventIds)
+                                },
+                            )
+                        }
+                    },
+                )
+            }
+        }
+
+        HideOnScrollFAB(
+            visible = !showSearchBar && selectionCount == 0 && currentVisibleCount > 0,
+            scrollContract = activeListState.asScrollContract(),
+            icon = R.drawable.shuffle,
+            label = stringResource(R.string.shuffle),
+            glassState = fabGlassState,
+            onClick = {
+                if (historySource == HistorySource.REMOTE) {
+                    if (remoteVisibleSongs.isNotEmpty()) {
+                        playerConnection.playQueue(
+                            ListQueue(
+                                title = context.getString(R.string.history),
+                                items = remoteVisibleSongs.map { it.toMediaItem() }.shuffled(),
+                            ),
+                        )
+                    }
+                } else if (localVisibleEvents.isNotEmpty()) {
+                    playerConnection.playQueue(
+                        ListQueue(
+                            title = context.getString(R.string.history),
+                            items = localVisibleEvents.map { it.song.toMediaItem() }.shuffled(),
+                        ),
+                    )
+                }
+            },
+        )
+
+        AnimatedVisibility(
+            visible = showSearchBar,
+            enter = fadeIn(tween(durationMillis = motionDuration)),
+            exit = fadeOut(tween(durationMillis = motionDuration)),
+        ) {
+            TopSearch(
+                query = query,
+                onQueryChange = { query = it },
+                onSearch = { focusManager.clearFocus() },
+                active = showSearchBar,
+                onActiveChange = { active ->
+                    if (active) {
+                        isSearching = true
+                    } else {
+                        resetSearch()
+                    }
+                },
+                searchContentDescription = stringResource(R.string.content_desc_search),
+                suggestionsAvailableDescription = stringResource(R.string.content_desc_suggestions_available),
+                modifier = Modifier.fillMaxSize(),
+                placeholder = {
+                    Text(text = stringResource(R.string.search))
+                },
+                leadingIcon = {
+                    AppIconButton(
+                        onClick = { resetSearch() },
+                        onLongClick = {
+                            if (query.text.isBlank()) {
+                                navController.backToMain()
+                            }
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_right),
+                            contentDescription = null,
+                            modifier = Modifier.graphicsLayer(scaleX = -1f),
+                        )
+                    }
+                },
+                trailingIcon = {
+                    if (query.text.isNotBlank()) {
+                        AppIconButton(
+                            onClick = { query = TextFieldValue() },
+                            onLongClick = {},
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.close),
+                                contentDescription = null,
+                            )
+                        }
+                    }
+                },
+                focusRequester = focusRequester,
+            ) {
+                historyContent(0.dp)
+            }
+        }
+    }
+}
+
+private fun filterLocalEvents(
+    events: Map<DateAgo, List<EventWithSong>>,
+    query: String,
+): Map<DateAgo, List<EventWithSong>> {
+    if (query.isBlank()) return events
+
+    return events
+        .mapValues { (_, songs) ->
+            songs.filter { event ->
+                event.song.song.title
+                    .contains(query, ignoreCase = true) ||
+                    event.song.artists.any { artist ->
+                        artist.name.contains(query, ignoreCase = true)
+                    }
+            }
+        }.filterValues { it.isNotEmpty() }
+}
+
+private fun filterRemoteSections(
+    sections: List<HistoryPage.HistorySection>,
+    query: String,
+): List<HistoryPage.HistorySection> {
+    if (query.isBlank()) return sections
+
+    return sections
+        .map { section ->
+            section.copy(
+                songs =
+                    section.songs.filter { song ->
+                        song.title.contains(query, ignoreCase = true) ||
+                            song.artists.any { artist ->
+                                artist.name.contains(query, ignoreCase = true)
+                            }
+                    },
+            )
+        }.filter { it.songs.isNotEmpty() }
+}
