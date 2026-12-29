@@ -244,11 +244,118 @@ internal object ParticleFormations {
         )
     }
 
+    fun buildHeartLayout(count: Int, widthDp: Float, heightDp: Float): ShapeLayout {
+        val steps = 240
+        val pts = ArrayList<Float>(steps * 2)
+        var minX = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE
+        var minY = Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
+        for (i in 0 until steps) {
+            val t = (i.toDouble() / steps) * Math.PI * 2.0
+            val x = 16.0 * Math.pow(Math.sin(t), 3.0)
+            val y = 13.0 * Math.cos(t) - 5.0 * Math.cos(2 * t) - 2.0 * Math.cos(3 * t) - Math.cos(4 * t)
+            val xf = x.toFloat(); val yf = (-y).toFloat()
+            pts.add(xf); pts.add(yf)
+            if (xf < minX) minX = xf; if (xf > maxX) maxX = xf
+            if (yf < minY) minY = yf; if (yf > maxY) maxY = yf
+        }
+        val w = maxX - minX; val h = maxY - minY
+        val size = min(heightDp * FORMATION_HEIGHT_RATIO, widthDp * 0.62f)
+        val scale = size / max(w, h)
+        val ox = (widthDp - w * scale) * 0.5f
+        val oy = (heightDp - h * scale) * 0.5f
+        val raw = FloatArray(pts.size)
+        for (i in pts.indices) raw[i] = pts[i]
+        // normalize
+        for (i in 0 until steps) {
+            raw[i * 2] = ox + (raw[i * 2] - minX) * scale
+            raw[i * 2 + 1] = oy + (raw[i * 2 + 1] - minY) * scale
+        }
+        val resampled = resamplePolygon(raw, count)
+        val slots = ArrayList<Slot>(count)
+        for (order in 0 until count) {
+            slots.add(Slot(x = resampled[order * 2], y = resampled[order * 2 + 1], comp = 0, order = order))
+        }
+        return ShapeLayout(slots = slots, centerX = widthDp * 0.5f, centerY = heightDp * 0.5f, height = size)
+    }
+
+    fun buildStarLayout(count: Int, widthDp: Float, heightDp: Float): ShapeLayout {
+        val outer = 1f; val inner = 0.38f
+        val pts = ArrayList<Float>()
+        for (i in 0 until 10) {
+            val angle = (Math.PI / 2.0) + i * Math.PI / 5.0
+            val r = if (i % 2 == 0) outer else inner
+            pts.add((r * Math.cos(angle)).toFloat())
+            pts.add((r * Math.sin(angle)).toFloat())
+        }
+        // normalize -1..1 to 0..1
+        val raw0 = FloatArray(pts.size)
+        for (i in pts.indices) raw0[i] = pts[i]
+        var minX = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE; var minY = Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
+        for (i in 0 until 10) {
+            if (raw0[i*2] < minX) minX = raw0[i*2]; if (raw0[i*2] > maxX) maxX = raw0[i*2]
+            if (raw0[i*2+1] < minY) minY = raw0[i*2+1]; if (raw0[i*2+1] > maxY) maxY = raw0[i*2+1]
+        }
+        val w = maxX - minX; val h = maxY - minY
+        val size = min(heightDp * FORMATION_HEIGHT_RATIO, widthDp * 0.62f)
+        val scale = size / max(w, h)
+        val ox = (widthDp - w * scale) * 0.5f
+        val oy = (heightDp - h * scale) * 0.5f
+        val raw = FloatArray(raw0.size)
+        for (i in 0 until 10) {
+            raw[i*2] = ox + (raw0[i*2] - minX) * scale
+            raw[i*2+1] = oy + (raw0[i*2+1] - minY) * scale
+        }
+        val resampled = resamplePolygon(raw, count)
+        val slots = ArrayList<Slot>(count)
+        for (order in 0 until count) {
+            slots.add(Slot(x = resampled[order * 2], y = resampled[order * 2 + 1], comp = 0, order = order))
+        }
+        return ShapeLayout(slots = slots, centerX = widthDp * 0.5f, centerY = heightDp * 0.5f, height = size)
+    }
+
+    fun buildInfinityLayout(count: Int, widthDp: Float, heightDp: Float): ShapeLayout {
+        val steps = 300
+        val pts = ArrayList<Float>(steps * 2)
+        var minX = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE
+        var minY = Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
+        for (i in 0 until steps) {
+            val t = (i.toDouble() / steps) * Math.PI * 2.0
+            val denom = 1.0 + Math.sin(t) * Math.sin(t)
+            val x = Math.cos(t) / denom
+            val y = Math.sin(t) * Math.cos(t) / denom
+            val xf = x.toFloat(); val yf = y.toFloat()
+            pts.add(xf); pts.add(yf)
+            if (xf < minX) minX = xf; if (xf > maxX) maxX = xf
+            if (yf < minY) minY = yf; if (yf > maxY) maxY = yf
+        }
+        val w = maxX - minX; val h = maxY - minY
+        val size = min(heightDp * FORMATION_HEIGHT_RATIO, widthDp * 0.62f)
+        val scale = size / max(w, h)
+        val ox = (widthDp - w * scale) * 0.5f
+        val oy = (heightDp - h * scale) * 0.5f
+        val raw = FloatArray(pts.size)
+        for (i in pts.indices) raw[i] = pts[i]
+        for (i in 0 until steps) {
+            raw[i * 2] = ox + (raw[i * 2] - minX) * scale
+            raw[i * 2 + 1] = oy + (raw[i * 2 + 1] - minY) * scale
+        }
+        val resampled = resamplePolygon(raw, count)
+        val slots = ArrayList<Slot>(count)
+        for (order in 0 until count) {
+            slots.add(Slot(x = resampled[order * 2], y = resampled[order * 2 + 1], comp = 0, order = order))
+        }
+        return ShapeLayout(slots = slots, centerX = widthDp * 0.5f, centerY = heightDp * 0.5f, height = size)
+    }
+
+
     fun buildStaticLayout(shape: ParticleShape, count: Int, widthDp: Float, heightDp: Float): ShapeLayout =
         when (shape) {
             ParticleShape.CROSS -> buildCrossLayout(count, widthDp, heightDp)
             ParticleShape.BOLT -> buildBoltLayout(count, widthDp, heightDp)
             ParticleShape.LOGO -> buildLogoLayout(count, widthDp, heightDp)
+            ParticleShape.HEART -> buildHeartLayout(count, widthDp, heightDp)
+            ParticleShape.STAR -> buildStarLayout(count, widthDp, heightDp)
+            ParticleShape.INFINITY -> buildInfinityLayout(count, widthDp, heightDp)
             else -> buildCrossLayout(count, widthDp, heightDp)
         }
 

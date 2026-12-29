@@ -32,7 +32,10 @@ internal class ParticleCrossController(
 
     private val usesAnticipation: Boolean
         get() = engine.activeStaticShape == ParticleShape.LOGO ||
-                engine.activeStaticShape == ParticleShape.BOLT
+                engine.activeStaticShape == ParticleShape.BOLT ||
+                engine.activeStaticShape == ParticleShape.HEART ||
+                engine.activeStaticShape == ParticleShape.STAR ||
+                engine.activeStaticShape == ParticleShape.INFINITY
 
     fun cancel() {
         restoreTargets()

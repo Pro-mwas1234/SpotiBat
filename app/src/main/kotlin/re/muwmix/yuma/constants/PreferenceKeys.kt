@@ -41,9 +41,9 @@ val SplashParticleTierCeilingKey = stringPreferencesKey("splashParticleTierCeili
 
 enum class SplashShapePreference {
     LOGO,
-    BOLT,
-    RING,
-    RANDOM,
+    HEART,
+    STAR,
+    INFINITY,
 }
 val ForceHighRefreshRateKey = booleanPreferencesKey("forceHighRefreshRate")
 val ScreenOrientationKey = stringPreferencesKey("screenOrientation")

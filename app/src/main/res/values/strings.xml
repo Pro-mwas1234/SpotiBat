@@ -606,9 +606,9 @@
     <string name="splash_shape_preference">Splash shape</string>
     <string name="splash_shape_preference_desc">Splash shape</string>
     <string name="splash_shape_logo">Bat</string>
-    <string name="splash_shape_bolt">Lightning bolt</string>
-    <string name="splash_shape_ring">Circle</string>
-    <string name="splash_shape_random">Alternate</string>
+    <string name="splash_shape_heart">Heart</string>
+    <string name="splash_shape_star">Star</string>
+    <string name="splash_shape_infinity">Infinity</string>
     <string name="home_background">Home background</string>
     <string name="random_home_background_on_startup">Random background on startup</string>
     <string name="random_home_background_on_startup_desc">Choose a different home background every time the app starts</string>

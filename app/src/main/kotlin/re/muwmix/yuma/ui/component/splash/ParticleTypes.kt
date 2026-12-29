@@ -20,6 +20,9 @@ enum class ParticleShape {
     CROSS,
     LOGO,
     BOLT,
+    HEART,
+    STAR,
+    INFINITY,
 }
 
 enum class ParticlePhase {

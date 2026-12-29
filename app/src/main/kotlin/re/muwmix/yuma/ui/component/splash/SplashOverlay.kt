@@ -249,13 +249,9 @@ fun SplashOverlay(
         } else {
             when (splashShapePreference) {
                 SplashShapePreference.LOGO -> ParticleShape.LOGO
-                SplashShapePreference.BOLT -> ParticleShape.BOLT
-                SplashShapePreference.RING -> ParticleShape.RING
-                SplashShapePreference.RANDOM -> when (Random.nextInt(3)) {
-                    0 -> ParticleShape.LOGO
-                    1 -> ParticleShape.BOLT
-                    else -> ParticleShape.RING
-                }
+                SplashShapePreference.HEART -> ParticleShape.HEART
+                SplashShapePreference.STAR -> ParticleShape.STAR
+                SplashShapePreference.INFINITY -> ParticleShape.INFINITY
             }
         }
     }
