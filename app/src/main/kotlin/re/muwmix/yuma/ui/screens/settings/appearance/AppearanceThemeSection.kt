@@ -57,8 +57,6 @@ fun AppearanceThemeSection(
         customFontUri = state.customFontUri,
         customFontName = state.customFontName,
         onPickCustomFont = actions.onPickCustomFont,
-        dotMatrixAccents = state.dotMatrixAccents,
-        onDotMatrixAccentsChange = actions.onDotMatrixAccentsChange,
         thumbnailCornerRadius = state.thumbnailCornerRadius,
         playerBackgroundStyle = state.playerBackgroundStyle,
         playerDesignStyle = state.playerDesignStyle,
@@ -92,8 +90,6 @@ fun AppearanceThemeSection(
     customFontUri: String,
     customFontName: String,
     onPickCustomFont: () -> Unit,
-    dotMatrixAccents: Boolean,
-    onDotMatrixAccentsChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     thumbnailCornerRadius: Float = ThumbnailCornerRadius.value,
     playerBackgroundStyle: PlayerBackgroundStyle = PlayerBackgroundStyle.DEFAULT,
@@ -231,14 +227,6 @@ fun AppearanceThemeSection(
             )
         }
 
-        item {
-            SwitchPreference(
-                title = { Text(stringResource(R.string.dot_matrix_accents)) },
-                icon = { Icon(painterResource(R.drawable.text_fields), null, modifier = Modifier.size(24.dp)) },
-                checked = dotMatrixAccents,
-                onCheckedChange = onDotMatrixAccentsChange,
-            )
-        }
         }
     }
 }

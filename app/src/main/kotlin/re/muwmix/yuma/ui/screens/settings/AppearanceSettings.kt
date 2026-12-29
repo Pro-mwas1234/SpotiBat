@@ -28,7 +28,6 @@ import re.muwmix.yuma.constants.CustomFontUriKey
 import re.muwmix.yuma.constants.DarkModeKey
 import re.muwmix.yuma.constants.DefaultOpenTabKey
 import re.muwmix.yuma.constants.DisableBlurKey
-import re.muwmix.yuma.constants.DotMatrixAccentsKey
 import re.muwmix.yuma.constants.DynamicThemeKey
 import re.muwmix.yuma.constants.FontPreferenceKey
 import re.muwmix.yuma.constants.HeroCarouselRichCardsKey
@@ -103,7 +102,6 @@ fun AppearanceSettings(navController: NavController) {
         )
     val (customFontUri, onCustomFontUriChange) = rememberPreference(CustomFontUriKey, defaultValue = "")
     val (customFontName, onCustomFontNameChange) = rememberPreference(CustomFontNameKey, defaultValue = "")
-    val (dotMatrixAccents, onDotMatrixAccentsChange) = rememberPreference(DotMatrixAccentsKey, defaultValue = true)
     val (defaultOpenTab, onDefaultOpenTabChange) =
         rememberEnumPreference(
             DefaultOpenTabKey,
@@ -251,7 +249,6 @@ fun AppearanceSettings(navController: NavController) {
             fontPreference = fontPreference,
             customFontUri = customFontUri,
             customFontName = customFontName,
-            dotMatrixAccents = dotMatrixAccents,
             quickPicksDisplayMode = quickPicksDisplayMode,
             heroCarouselRichCards = heroCarouselRichCards,
             defaultOpenTab = defaultOpenTab,
@@ -288,7 +285,6 @@ fun AppearanceSettings(navController: NavController) {
                 onNavigateCanvas = { navController.navigate(AppearanceContract.CANVAS_ROUTE) },
                 onFontPreferenceChange = onFontPreferenceChange,
                 onPickCustomFont = pickCustomFont,
-                onDotMatrixAccentsChange = onDotMatrixAccentsChange,
                 onQuickPicksDisplayModeChange = onQuickPicksDisplayModeChange,
                 onHeroCarouselRichCardsChange = onHeroCarouselRichCardsChange,
                 onDefaultOpenTabChange = onDefaultOpenTabChange,

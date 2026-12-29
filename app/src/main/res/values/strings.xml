@@ -442,8 +442,6 @@
     <string name="custom_font">Custom font</string>
     <string name="custom_font_desc">Pick a .ttf file</string>
     <string name="custom_font_invalid">Pick a .ttf font file</string>
-    <string name="dot_matrix_accents">Dot-Matrix Accents</string>
-    <string name="dot_matrix_accents_desc">Monospace headers and counters</string>
     <string name="color_palette">Color Palette</string>
     <string name="customize_theme_colors">Choose theme colors</string>
     <string name="ui_customizer">UI Customizer</string>

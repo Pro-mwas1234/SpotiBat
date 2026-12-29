@@ -39,7 +39,6 @@ import re.muwmix.yuma.constants.CustomThemeColorKey
 import re.muwmix.yuma.constants.DarkModeKey
 import re.muwmix.yuma.constants.DisableAnimationsKey
 import re.muwmix.yuma.constants.DotGridWaveKey
-import re.muwmix.yuma.constants.DotMatrixAccentsKey
 import re.muwmix.yuma.constants.DynamicThemeKey
 import re.muwmix.yuma.constants.FontPreferenceKey
 import re.muwmix.yuma.constants.HomeBackgroundBrightnessKey
@@ -181,7 +180,6 @@ fun YumaApp(
     val homeBackgroundDotGridWave by rememberPreference(DotGridWaveKey, defaultValue = false)
     val fontPreference by rememberEnumPreference(FontPreferenceKey, defaultValue = AppFontPreference.DEFAULT)
     val customFontUri by rememberPreference(CustomFontUriKey, defaultValue = "")
-    val dotMatrixAccents by rememberPreference(DotMatrixAccentsKey, defaultValue = false)
     val rawDesignTokens by rememberPreference(UiDesignTokensKey, defaultValue = "")
     val designTokens = remember(rawDesignTokens) { YumaDesignTokensCodec.decodeOrDefault(rawDesignTokens) }
     val legacyUseSystemFont by rememberPreference(UseSystemFontKey, defaultValue = false)
@@ -240,7 +238,6 @@ fun YumaApp(
         disableAnimations = disableAnimations,
         fontPreference = fontPreference,
         customFontUri = customFontUri,
-        dotMatrixAccents = dotMatrixAccents,
         designTokens = designTokens,
     ) {
         LaunchedEffect(useDarkTheme) {

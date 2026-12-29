@@ -47,8 +47,6 @@ internal fun LinkChipRow(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val solanaAddress = AboutContract.SOLANA_ADDRESS
-
     FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -65,18 +63,6 @@ internal fun LinkChipRow(
                 onClick = onClick,
             )
         }
-        val solanaCopiedMessage = stringResource(R.string.solana_address_copied)
-
-        InteractiveLinkChip(
-            label = stringResource(R.string.about_solana_label),
-            iconResId = R.drawable.ic_solana,
-            onClick = {
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                val clip = ClipData.newPlainText("Solana Address", solanaAddress)
-                clipboard.setPrimaryClip(clip)
-                Toast.makeText(context, solanaCopiedMessage, Toast.LENGTH_SHORT).show()
-            },
-        )
     }
 }
 

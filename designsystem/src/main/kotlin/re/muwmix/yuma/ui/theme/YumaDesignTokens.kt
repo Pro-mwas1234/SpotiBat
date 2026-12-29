@@ -31,7 +31,6 @@ data class YumaDesignTokens(
     val bgEffectAlpha: Float = 0.12f,
     // Accent & font
     val customAccentHex: String? = null,
-    val dotMatrixAccentsEnabled: Boolean = false,
     val fontId: String? = null,
 ) {
     fun sanitized(): YumaDesignTokens = copy(
@@ -86,7 +85,6 @@ enum class YumaDesignPreset(
             surfaceBorderAlpha = 0.35f,
             bgEffectAlpha = 0f,
             customAccentHex = "E0E0E0",
-            dotMatrixAccentsEnabled = false,
             fontId = "system",
         ),
     ),
@@ -105,7 +103,6 @@ enum class YumaDesignPreset(
             surfaceBorderAlpha = 0.45f,
             bgEffectAlpha = 0.08f,
             customAccentHex = null,
-            dotMatrixAccentsEnabled = false,
             fontId = "default",
         ),
     ),

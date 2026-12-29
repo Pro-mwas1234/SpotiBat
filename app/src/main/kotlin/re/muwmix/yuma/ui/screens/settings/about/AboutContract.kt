@@ -9,9 +9,7 @@ package re.muwmix.yuma.ui.screens.settings
 import androidx.compose.runtime.Immutable
 import re.muwmix.yuma.about.AboutScreenState
 
-internal object AboutContract {
-    const val SOLANA_ADDRESS = "DT3ckdbNuiQMR1mrCpBXCMrhLB19GckVv3YfxsLLiF8z"
-}
+internal object AboutContract {}
 
 typealias AboutUiState = AboutScreenState
 

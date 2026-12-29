@@ -27,7 +27,6 @@ import re.muwmix.yuma.constants.AppFontPreference
 import re.muwmix.yuma.constants.CustomFontNameKey
 import re.muwmix.yuma.constants.CustomFontUriKey
 import re.muwmix.yuma.constants.CustomThemeColorKey
-import re.muwmix.yuma.constants.DotMatrixAccentsKey
 import re.muwmix.yuma.constants.DynamicThemeKey
 import re.muwmix.yuma.constants.FontPreferenceKey
 import re.muwmix.yuma.constants.SliderStyle
@@ -60,7 +59,6 @@ internal fun applyYumaDesignPreset(
     val updated = preset.tokens.sanitized()
     PreferenceStore.launchEdit(context.dataStore) {
         this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(updated)
-        this[DotMatrixAccentsKey] = updated.dotMatrixAccentsEnabled
         if (updated.customAccentHex != null) {
             this[DynamicThemeKey] = false
             this[CustomThemeColorKey] = "#${updated.customAccentHex}"
@@ -158,7 +156,6 @@ internal fun CustomizerStyleSection(
     draftTokens: YumaDesignTokens,
     onDraftChange: (YumaDesignTokens) -> Unit,
     onPersistTokens: (YumaDesignTokens) -> Unit,
-    onDotMatrixAccentsChange: (Boolean) -> Unit,
     pixelMascotOverlayEnabled: Boolean,
     onPixelMascotOverlayEnabledChange: (Boolean) -> Unit,
     isMascotDismissed: Boolean,
@@ -184,18 +181,6 @@ internal fun CustomizerStyleSection(
                         val updated = draftTokens.copy(hardShadowEnabled = enabled).sanitized()
                         onDraftChange(updated)
                         onPersistTokens(updated)
-                    },
-                )
-            }
-            item {
-                SwitchPreference(
-                    title = { Text(stringResource(R.string.dot_matrix_accents)) },
-                    description = stringResource(R.string.dot_matrix_accents_desc),
-                    checked = draftTokens.dotMatrixAccentsEnabled,
-                    onCheckedChange = { enabled ->
-                        val updated = draftTokens.copy(dotMatrixAccentsEnabled = enabled).sanitized()
-                        onDraftChange(updated)
-                        onDotMatrixAccentsChange(enabled)
                     },
                 )
             }

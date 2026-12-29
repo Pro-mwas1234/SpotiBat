@@ -96,7 +96,6 @@ internal fun AppearanceLivePreviewStrip(
     disableBlur: Boolean,
     homeBackgroundStyle: HomeBackgroundStyle,
     sliderStyle: SliderStyle,
-    dotMatrixAccents: Boolean,
     onNavigateGraphics: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -167,7 +166,6 @@ internal fun AppearanceLivePreviewStrip(
                         disableBlur = disableBlur,
                         homeBackgroundStyle = homeBackgroundStyle,
                         sliderStyle = sliderStyle,
-                        dotMatrixAccents = dotMatrixAccents,
                         modifier = Modifier.size(width = 56.dp, height = 34.dp),
                     )
                     Spacer(Modifier.width(SettingsDimensions.SpaceS))
@@ -254,7 +252,6 @@ internal fun PlayerStyleBlurMiniPreview(
     disableBlur: Boolean,
     homeBackgroundStyle: HomeBackgroundStyle,
     sliderStyle: SliderStyle,
-    dotMatrixAccents: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val animationLevel = LocalAnimationLevel.current
@@ -326,20 +323,6 @@ internal fun PlayerStyleBlurMiniPreview(
                     radius = haloRadius,
                     center = Offset(size.width * 0.28f, size.height * 0.45f),
                 )
-            }
-
-            if (dotMatrixAccents) {
-                val dotColor = colorScheme.onSurface.copy(alpha = 0.14f)
-                val step = 5.dp.toPx()
-                var x = size.width * 0.62f
-                while (x < size.width - 3.dp.toPx()) {
-                    drawCircle(
-                        color = dotColor,
-                        radius = 0.8.dp.toPx(),
-                        center = Offset(x, 5.dp.toPx()),
-                    )
-                    x += step
-                }
             }
 
             val barTop = size.height - 5.dp.toPx()

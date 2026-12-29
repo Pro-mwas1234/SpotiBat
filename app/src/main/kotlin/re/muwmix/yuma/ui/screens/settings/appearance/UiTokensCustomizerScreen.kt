@@ -35,7 +35,6 @@ import re.muwmix.yuma.constants.AppFontPreference
 import re.muwmix.yuma.constants.CustomFontNameKey
 import re.muwmix.yuma.constants.CustomFontUriKey
 import re.muwmix.yuma.constants.CustomThemeColorKey
-import re.muwmix.yuma.constants.DotMatrixAccentsKey
 import re.muwmix.yuma.constants.DynamicThemeKey
 import re.muwmix.yuma.constants.FontPreferenceKey
 import re.muwmix.yuma.constants.InnerTubeCookieKey
@@ -91,7 +90,6 @@ fun UiTokensCustomizerScreen(navController: NavController) {
     val artworkUrl = mediaMetadata?.thumbnailUrl
 
     val (rawTokens) = rememberPreference(UiDesignTokensKey, defaultValue = "")
-    val (dotMatrixAccents) = rememberPreference(DotMatrixAccentsKey, defaultValue = true)
     var pixelMascotOverlayEnabled by rememberPreference(PixelMascotOverlayEnabledKey, defaultValue = true)
     val dismissedUntilMs by YumaMascotDismissStore.dismissedUntilMs.collectAsStateWithLifecycle()
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -108,7 +106,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
 
     var draftTokens by remember {
         mutableStateOf(
-            YumaDesignTokensCodec.decodeOrDefault(rawTokens).copy(dotMatrixAccentsEnabled = dotMatrixAccents),
+            YumaDesignTokensCodec.decodeOrDefault(rawTokens),
         )
     }
     var fontError by remember { mutableStateOf<String?>(null) }
@@ -116,23 +114,14 @@ fun UiTokensCustomizerScreen(navController: NavController) {
     var importError by remember { mutableStateOf<String?>(null) }
     var importSuccess by remember { mutableStateOf(false) }
 
-    LaunchedEffect(rawTokens, dotMatrixAccents) {
-        draftTokens = YumaDesignTokensCodec.decodeOrDefault(rawTokens).copy(dotMatrixAccentsEnabled = dotMatrixAccents)
+    LaunchedEffect(rawTokens) {
+        draftTokens = YumaDesignTokensCodec.decodeOrDefault(rawTokens)
     }
 
     fun persistTokens(tokens: YumaDesignTokens) {
         val sanitized = tokens.sanitized()
         PreferenceStore.launchEdit(context.dataStore) {
             this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(sanitized)
-        }
-    }
-
-    fun applyDotMatrixAccents(enabled: Boolean) {
-        val updated = draftTokens.copy(dotMatrixAccentsEnabled = enabled).sanitized()
-        draftTokens = updated
-        PreferenceStore.launchEdit(context.dataStore) {
-            this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(updated)
-            this[DotMatrixAccentsKey] = enabled
         }
     }
 
@@ -225,7 +214,6 @@ fun UiTokensCustomizerScreen(navController: NavController) {
 
             PreferenceStore.launchEdit(context.dataStore) {
                 this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(resolvedTokens)
-                this[DotMatrixAccentsKey] = resolvedTokens.dotMatrixAccentsEnabled
                 if (resolvedTokens.customAccentHex != null) {
                     this[DynamicThemeKey] = false
                     this[CustomThemeColorKey] = "#${resolvedTokens.customAccentHex}"
@@ -292,7 +280,6 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                     draftTokens = draftTokens,
                     onDraftChange = { draftTokens = it },
                     onPersistTokens = ::persistTokens,
-                    onDotMatrixAccentsChange = ::applyDotMatrixAccents,
                     pixelMascotOverlayEnabled = pixelMascotOverlayEnabled,
                     onPixelMascotOverlayEnabledChange = { pixelMascotOverlayEnabled = it },
                     isMascotDismissed = isMascotDismissed,

@@ -76,7 +76,6 @@ fun ArchiveTuneTheme(
     disableAnimations: Boolean = false,
     fontPreference: AppFontPreference = AppFontPreference.DEFAULT,
     customFontUri: String = "",
-    dotMatrixAccents: Boolean = false,
     designTokens: YumaDesignTokens = YumaDesignTokens(),
     content: @Composable () -> Unit,
 ) {
@@ -108,11 +107,6 @@ fun ArchiveTuneTheme(
             }
         }
 
-    val accentFontFamily =
-        remember(dotMatrixAccents, resolvedFontFamily) {
-            if (dotMatrixAccents) DotMatrixFontFamily else resolvedFontFamily
-        }
-
     val baseTypography =
         remember(resolvedFontFamily) {
             when (resolvedFontFamily) {
@@ -122,18 +116,7 @@ fun ArchiveTuneTheme(
             }
         }
 
-    val typography =
-        remember(baseTypography, dotMatrixAccents, accentFontFamily) {
-            if (dotMatrixAccents) {
-                baseTypography.copy(
-                    headlineMedium = baseTypography.headlineMedium.copy(fontFamily = accentFontFamily),
-                    titleLarge = baseTypography.titleLarge.copy(fontFamily = accentFontFamily),
-                    titleSmall = baseTypography.titleSmall.copy(fontFamily = accentFontFamily),
-                )
-            } else {
-                baseTypography
-            }
-        }
+    val typography = baseTypography
 
     val motionScheme =
         remember(disableAnimations) {
@@ -215,7 +198,7 @@ fun ArchiveTuneTheme(
     CompositionLocalProvider(
         LocalArchiveTuneFontPreference provides fontPreference,
         LocalArchiveTuneFontFamily provides resolvedFontFamily,
-        LocalAccentFontFamily provides accentFontFamily,
+        LocalAccentFontFamily provides resolvedFontFamily,
         LocalDisableAnimations provides disableAnimations,
         LocalYumaDesignTokens provides designTokens,
     ) {
