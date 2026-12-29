@@ -54,7 +54,7 @@ android {
     applicationId = "com.mwask.bat"
         minSdk = 26
         targetSdk = 37
-        versionCode = 27
+        versionCode = 30
         versionName = "2.2.0"
 
         manifestPlaceholders["appName"] = "@string/app_name"
