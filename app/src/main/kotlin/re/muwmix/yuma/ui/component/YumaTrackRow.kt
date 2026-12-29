@@ -80,7 +80,7 @@ fun rememberEffectiveLiked(
     song: SongEntity,
     source: LikeSource = LikeSourceResolver.resolve(mediaId = song.id, isLocal = song.isLocal),
 ): Boolean {
-    val useSpotifyHome by rememberPreference(UseSpotifyHomeKey, false)
+    val useSpotifyHome by rememberPreference(UseSpotifyHomeKey, true)
     val syncSpotifyLikes by rememberPreference(SpotifySyncLikesKey, false)
     return song.effectiveLiked(useSpotifyHome, syncSpotifyLikes, source)
 }

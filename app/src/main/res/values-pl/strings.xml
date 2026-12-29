@@ -73,7 +73,7 @@
     <string name="library_top_mixes_refresh">Odśwież miksy</string>
     <string name="library_top_mixes_configure_ai">Skonfiguruj AI</string>
     <string name="library_top_mixes_ai_not_configured_title">Skonfiguruj AI, by tworzyć miksy</string>
-    <string name="library_top_mixes_ai_not_configured_desc">Yuma potrzebuje AI, aby tworzyć Twoje spersonalizowane top miksy.</string>
+    <string name="library_top_mixes_ai_not_configured_desc">SpotiBat potrzebuje AI, aby tworzyć Twoje spersonalizowane top miksy.</string>
     <string name="library_top_mixes_no_recent_history_title">Brak ostatnio odtwarzanych miksów</string>
     <string name="library_top_mixes_no_recent_history">Aby zbudować AI miksy z historii ostatnio odtwarzanych, odtwórz więcej piosenek i odśwież aplikację.</string>
     <string name="library_top_mixes_no_valid_mixes">Nie udało się utworzyć żadnych miksów z twojej historii słuchania.</string>
@@ -127,7 +127,7 @@
     <string name="change_playlist_cover">Zmień okładkę playlisty</string>
     <string name="retry">Spróbuj ponownie</string>
     <string name="radio">Radio</string>
-    <string name="cast_sheet_subtitle">Wybierz, gdzie Yuma odtwarza</string>
+    <string name="cast_sheet_subtitle">Wybierz, gdzie SpotiBat odtwarza</string>
     <string name="cast_available_devices">Dostępne urzadzenia</string>
     <string name="cast_searching_devices">Szukanie urządzeń</string>
     <string name="stats_axis_12am">0</string>
@@ -154,7 +154,7 @@
     <string name="play">Odtwórz</string>
     <string name="widget_pause">Zatrzymaj</string>
     <string name="widget_previous">Poprzedni</string>
-    <string name="widget_tap_to_open">Kliknij, aby otworzyć Yuma</string>
+    <string name="widget_tap_to_open">Kliknij, aby otworzyć SpotiBat</string>
     <string name="widget_insights_title">Analiza słuchania</string>
     <string name="widget_recommendations">Rekomendacje</string>
     <string name="widget_listening_time_empty">Nie masz jeszcze czasu słuchania</string>
@@ -345,7 +345,7 @@
     <string name="app_icon_available">Dostępne ikonki</string>
     <string name="app_icon_builtin">Wbudowana</string>
     <string name="app_icon_community">Ikonka społeczności</string>
-    <string name="app_icon_builtin_description">Oryginalna ikonka Yuma</string>
+    <string name="app_icon_builtin_description">Oryginalna ikonka SpotiBat</string>
     <string name="app_icon_identifier">ID %1$s</string>
     <string name="app_icon_community_notice">Ikonki społeczności są tworzone przez użytkowników i mogą się zmienić.</string>
     <plurals name="app_icon_count">
@@ -421,7 +421,7 @@
     <string name="contrast">Kontrast</string>
     <string name="brightness">Jasność</string>
     <string name="custom_value">Własna wartość</string>
-    <string name="archivetune_canvas">Canvy Yuma</string>
+    <string name="archivetune_canvas">Canvy SpotiBat</string>
     <string name="player_background_style_v8_v9_desc">Niedostępne z V8 i V9 stylami odtwarzania</string>
     <string name="show_button2_description">Włąc/wyłącz widoczność przycisku 2 w Discord Rich Presence</string>
     <string name="discord_activity_type">Typ aktywności</string>
@@ -457,7 +457,7 @@
     <string name="login">Login</string>
     <string name="login_browser">Przeglądarka internetowa</string>
     <string name="not_logged_in">Niezalogowany</string>
-    <string name="playback_requires_youtube_music_confirmation">Potwierdź odtwarzanie w Youtube Music, a potem wróć do Yuma.</string>
+    <string name="playback_requires_youtube_music_confirmation">Potwierdź odtwarzanie w Youtube Music, a potem wróć do SpotiBat.</string>
     <string name="playback_login_refresh_required">Odśwież login YouTube Music</string>
     <string name="hide_video">Chowaj widea muzyczne</string>
     <string name="ai_content_filter">Filtr treści AI</string>
@@ -800,12 +800,12 @@
     <string name="restore_failed">Nie udało się przywrócić kopii zapasowej</string>
     <string name="discord_integration">Integracja z Discordem</string>
     <string name="account_integrations_summary">Discord, Last.fm, Libre.fm, ListenBrainz</string>
-    <string name="discord_login_description">Połącz swoje konto Discord z Oauth by Yuma mogła pokazywać Rich Presence.</string>
+    <string name="discord_login_description">Połącz swoje konto Discord z Oauth by SpotiBat mogła pokazywać Rich Presence.</string>
     <string name="discord_open_authorization">Otwórz autoryzację Discorda</string>
     <string name="discord_waiting_for_authorization">Czekanie na autoryzację Discorda...</string>
     <string name="discord_authorization_success">Połączono z kontem Discord</string>
     <string name="discord_authorization_failed">Nieudana autoryzacja Discorda</string>
-    <string name="discord_account_ready">Yuma jest gotowa by upublicznić twoją muzykę w Rich Presence.</string>
+    <string name="discord_account_ready">SpotiBat jest gotowa by upublicznić twoją muzykę w Rich Presence.</string>
     <string name="discord_reauthorize_required_title">Sesja Discorda wygasła</string>
     <string name="discord_reauthorize_required_description">Rich Presence nie może być pokazywane dopóki nie Discord nie zostanie zautoryzowany kolejny raz.</string>
     <string name="discord_reauthorize_action">Autoryzuj ponownie</string>
@@ -1003,7 +1003,7 @@
     <string name="recent_commits">Ostatnie zmiany</string>
     <string name="updates_nightly_title">Dostawa Nightly</string>
     <string name="updates_nightly_description">Wersje Nightly śledzą ostatnie zmiany i mogą zawierać te niedokończone.</string>
-    <string name="updates_channel_warning_intro">Yuma ma dwa kanały dla wersji:</string>
+    <string name="updates_channel_warning_intro">SpotiBat ma dwa kanały dla wersji:</string>
     <string name="updates_channel_warning_stable_title">Stabilne wersje</string>
     <string name="updates_channel_warning_stable_source">Rozpowszechniane poprzez oficjalne wydania GitHub.</string>
     <string name="updates_channel_warning_stable_desc">Te wersje są sprawdzone i są zalecane dla większości użytkowników.</string>
@@ -1047,7 +1047,7 @@
     <string name="update_notification_channel_name">Aktualizacje aplikacji</string>
     <string name="update_notification_channel_desc">Powiadomienia dla nowych aktualizacji aplikacji</string>
     <string name="update_notification_title">Dostępna aktualizacja</string>
-    <string name="update_notification_text">Yuma %s jest już dostępna</string>
+    <string name="update_notification_text">SpotiBat %s jest już dostępna</string>
     <string name="download">Pobierz</string>
     <string name="download_complete">Zakończono pobieranie</string>
     <string name="permissions_title">Pozwól Yumie pracować jak najlepiej</string>
@@ -1106,7 +1106,7 @@
     <string name="playlist_suggestion_source_title">Tytuł playlisty</string>
     <string name="playlist_suggestion_source_content">Treść playlisty</string>
     <string name="playlist_suggestion_source_both">Tytuł i treści zawarte w playliście</string>
-    <string name="music_together">Yuma Music Together</string>
+    <string name="music_together">SpotiBat Music Together</string>
     <string name="together_display_name">Widoczna nazwa</string>
     <string name="together_display_name_placeholder">Twoja nazwa</string>
     <string name="together_port">Port sesji</string>
@@ -1185,7 +1185,7 @@
     <string name="together_activity_error">Błąd: %1$s</string>
     <string name="got_it">Zrozumiano</string>
     <string name="together_dont_show_again">Nie pokazuj ponownie</string>
-    <string name="together_welcome_title">Witaj w Yuma Music Together</string>
+    <string name="together_welcome_title">Witaj w SpotiBat Music Together</string>
     <string name="together_welcome_body">Music together pozwala wielu urządzeniom na jednoczesne odtwarzanie sesji ze zsynchronizowaną kolejką i odtwarzaniem.</string>
     <string name="together_welcome_host_title">Hostuj sesję</string>
     <string name="together_welcome_host_body">Naciśnij Zacznij sesję, a następnie udostępnij link sesji. Pamiętaj, by nie zamknąć Yumy w tle podczas hostowania.</string>
@@ -1510,7 +1510,7 @@
     <string name="storage_folder_selected_restart">Folder pamięci zapisany. Aplikacja zostanie zrestartowana w 3 sekundy.</string>
     <string name="storage_folder_invalid">Wybierz prawidłowy folder.</string>
     <string name="storage_folder_unsupported">Ten folder nie może być używany do przechowywania pamięci podręcznej mediów.</string>
-    <string name="storage_folder_not_writable">Yuma nie ma uprawnień do edytowania plików w tym folderze.</string>
+    <string name="storage_folder_not_writable">SpotiBat nie ma uprawnień do edytowania plików w tym folderze.</string>
     <string name="storage_cache_cleared">Wyczyszczono pamięć podręczną.</string>
     <string name="storage_cache_clear_failed">Pamięć podręczna nie została wyczyszczona. Sprawdź dostęp do karty SD.</string>
     <string name="storage_clear_song_cache_progress">Czyszczenie pamięci podręcznej utworów...%1$d%%</string>

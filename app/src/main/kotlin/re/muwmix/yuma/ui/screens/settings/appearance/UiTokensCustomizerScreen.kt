@@ -74,7 +74,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
     val spotifyConnected by rememberPreference(SpotifyConnectedKey, false)
     val spotifyAccountName by rememberPreference(SpotifyAccountNameKey, "")
     val spotifyAvatarUrl by rememberPreference(SpotifyAccountAvatarUrlKey, "")
-    val useSpotifyHome by rememberPreference(UseSpotifyHomeKey, false)
+    val useSpotifyHome by rememberPreference(UseSpotifyHomeKey, true)
     val showSpotifyProfile = spotifyConnected && (useSpotifyHome || !isYtmLoggedIn)
     val resolvedAvatarUrl = if (showSpotifyProfile) spotifyAvatarUrl.ifBlank { accountImageUrl } else accountImageUrl
     val resolvedAccountName = if (showSpotifyProfile) spotifyAccountName.ifBlank { accountName } else accountName

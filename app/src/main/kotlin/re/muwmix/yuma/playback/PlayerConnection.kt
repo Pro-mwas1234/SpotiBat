@@ -110,7 +110,7 @@ class PlayerConnection(
             currentSong,
             mediaMetadata,
             appContext.dataStore.data
-                .map { prefs -> (prefs[UseSpotifyHomeKey] ?: false) to (prefs[SpotifySyncLikesKey] ?: false) }
+                .map { prefs -> (prefs[UseSpotifyHomeKey] ?: true) to (prefs[SpotifySyncLikesKey] ?: false) }
                 .distinctUntilChanged(),
         ) { song, metadata, (useSpotifyHome, syncSpotifyLikes) ->
             val source = metadata?.let {

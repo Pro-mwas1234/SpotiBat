@@ -52,7 +52,7 @@ fun NavGraphBuilder.navigationBuilder(
     searchScrollConnection: NestedScrollConnection? = null,
 ) {
     yumaComposable(Screens.Home.route) {
-        var useSpotify by rememberPreference(UseSpotifyHomeKey, defaultValue = false)
+        var useSpotify by rememberPreference(UseSpotifyHomeKey, defaultValue = true)
         val spotifyConnected by rememberPreference(SpotifyConnectedKey, defaultValue = false)
         if (useSpotify && spotifyConnected) {
             SpotifyHomeScreen(
@@ -63,6 +63,10 @@ fun NavGraphBuilder.navigationBuilder(
         } else {
             HomeScreen(navController, headerScrollConnection = homeScrollConnection)
         }
+    }
+
+    yumaComposable(Screens.Downloads.route) {
+        re.muwmix.yuma.ui.screens.downloads.DownloadLibraryScreen(navController = navController)
     }
 
     yumaComposable(Screens.Library.route) {

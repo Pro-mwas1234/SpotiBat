@@ -37,7 +37,7 @@ internal class QuickJsHttpTransport(
                 if (k.equals("user-agent", ignoreCase = true)) hasUa = true
             }
         }
-        if (!hasUa) reqBuilder.header("User-Agent", "Mozilla/5.0 YumaPlayer/Addon")
+        if (!hasUa) reqBuilder.header("User-Agent", "Mozilla/5.0 SpotiBat/Addon")
 
         when (method) {
             "POST" -> reqBuilder.post((bodyStr ?: "").toRequestBody("application/json".toMediaType()))

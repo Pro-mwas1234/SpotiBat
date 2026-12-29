@@ -506,7 +506,7 @@
     <string name="music_recognition">التعرف على الموسيقى</string>
     <string name="pin_to_speed_dial">التثبيت إلى قائمة الوصول السريع</string>
     <string name="remove_from_speed_dial">الإزالة من قائمة الوصول السريع</string>
-    <string name="playback_requires_youtube_music_confirmation">تأكد من تشغيل المقطع في YouTube Music ثم عد إلى Yuma</string>
+    <string name="playback_requires_youtube_music_confirmation">تأكد من تشغيل المقطع في YouTube Music ثم عد إلى SpotiBat</string>
     <string name="wakelock">إبقاء المعالج نشطًا أثناء التشغيل</string>
     <string name="wakelock_desc">يمنع النظام من مقاطعة تشغيل الموسيقى عبر إبقاء المعالج في حالة نشطة</string>
     <string name="external_downloader">برنامج تنزيل خارجي</string>
@@ -522,7 +522,7 @@
     <string name="blur_intensity_value">%1$d dp</string>
     <string name="playback_confirmation_required">يُلزم تأكيد المشغل</string>
     <string name="playback_login_refresh_required">تحديث تسجيل الدخول إلى YouTube Music</string>
-    <string name="playback_requires_youtube_music_login_refresh">قم بتحديث بيانات تسجيل الدخول الخاصة بك على YouTube Music، ثم عد إلى Yuma</string>
+    <string name="playback_requires_youtube_music_login_refresh">قم بتحديث بيانات تسجيل الدخول الخاصة بك على YouTube Music، ثم عد إلى SpotiBat</string>
     <string name="top_results">أفضل النتائج</string>
     <string name="library_title">المكتبة</string>
     <string name="library_subtitle">الموسيقى الخاصة بك ، مرتبة لأجلك</string>
@@ -774,7 +774,7 @@
     <string name="library_top_mixes_refresh">تحديث المزيجات</string>
     <string name="library_top_mixes_configure_ai">إعداد الذكاء الاصطناعي</string>
     <string name="library_top_mixes_ai_not_configured_title">أعدّ الذكاء الاصطناعي لإنشاء المزيجات</string>
-    <string name="library_top_mixes_ai_not_configured_desc">يلزم دمج الذكاء الاصطناعي حتى يتمكن Yuma من إنشاء أفضل مزيجاتك الشخصية.</string>
+    <string name="library_top_mixes_ai_not_configured_desc">يلزم دمج الذكاء الاصطناعي حتى يتمكن SpotiBat من إنشاء أفضل مزيجاتك الشخصية.</string>
     <string name="library_top_mixes_no_recent_history_title">لا يوجد مزيج استماع حديث بعد</string>
     <string name="library_top_mixes_no_recent_history">استمع إلى مزيد من الأغاني، ثم حدّث لإنشاء مزيجات بالذكاء الاصطناعي من سجلّك الحديث.</string>
     <string name="library_top_mixes_no_valid_mixes">لم يُرجع الذكاء الاصطناعي أي مزيجات قابلة للتشغيل من سجلّك الحديث.</string>
@@ -826,7 +826,7 @@
     <string name="change_playlist_cover">تغيير غلاف قائمة التشغيل</string>
     <string name="cast">البث</string>
     <string name="cast_devices">أجهزة البث</string>
-    <string name="cast_sheet_subtitle">اختر مكان تشغيل Yuma</string>
+    <string name="cast_sheet_subtitle">اختر مكان تشغيل SpotiBat</string>
     <string name="cast_available_devices">الأجهزة المتاحة</string>
     <string name="cast_searching_devices">جارٍ البحث عن أجهزة</string>
     <string name="cast_no_devices">لم يتم العثور على أجهزة بث</string>
@@ -838,7 +838,7 @@
     <string name="cast_route_picker_unavailable">البث غير متاح حاليًا.</string>
     <string name="widget_pause">إيقاف مؤقت</string>
     <string name="widget_previous">السابق</string>
-    <string name="widget_tap_to_open">انقر لفتح Yuma</string>
+    <string name="widget_tap_to_open">انقر لفتح SpotiBat</string>
     <string name="widget_insights_title">إحصاءات الاستماع</string>
     <string name="widget_recommendations">توصيات</string>
     <string name="widget_listening_time_empty">لا يوجد وقت استماع بعد</string>

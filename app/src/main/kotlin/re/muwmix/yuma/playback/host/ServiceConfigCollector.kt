@@ -117,7 +117,7 @@ internal class ServiceConfigCollector(
 
     private val likeModeFlow: Flow<Pair<Boolean, Boolean>> =
         dataStore.data
-            .map { prefs -> (prefs[UseSpotifyHomeKey] ?: false) to (prefs[SpotifySyncLikesKey] ?: false) }
+            .map { prefs -> (prefs[UseSpotifyHomeKey] ?: true) to (prefs[SpotifySyncLikesKey] ?: false) }
             .distinctUntilChanged()
 
     val isCurrentSongLiked: StateFlow<Boolean> =

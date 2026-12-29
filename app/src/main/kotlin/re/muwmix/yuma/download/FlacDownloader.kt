@@ -98,7 +98,7 @@ object FlacDownloader {
                     safDirectoryManager.clearCache()
                 } else {
                     val musicDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
-                    val yumaDir = File(musicDir, "YumaPlayer")
+                    val yumaDir = File(musicDir, "SpotiBat")
                     val artistDir = File(yumaDir, sanitizeFileName(normalizedArtist))
                     val albumDir = File(artistDir, sanitizeFileName(normalizedAlbum))
                     val file = File(albumDir, "${sanitizeFileName(title)}.flac")

@@ -84,7 +84,7 @@
                     android:scheme="archivetune" />
                 <data
                     android:host="together"
-                    android:scheme="yumaplayer" />
+                    android:scheme="spotibat" />
             </intent-filter>
 
             <!-- Youtube filter -->

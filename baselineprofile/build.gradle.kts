@@ -52,7 +52,7 @@ androidComponents {
     onVariants { v ->
         val artifactsLoader = v.artifacts.getBuiltArtifactsLoader()
         val targetAppIdProvider = v.testedApks.map { testedApk ->
-            artifactsLoader.load(testedApk)?.applicationId ?: "re.muwmix.yumaplayer"
+            artifactsLoader.load(testedApk)?.applicationId ?: "com.mwask.bat"
         }
         v.instrumentationRunnerArguments.put("targetAppId", targetAppIdProvider)
     }

@@ -203,7 +203,7 @@ class AiContentFilterRepository
             }
 
         private fun isSpotifyMode(preferences: Preferences): Boolean =
-            (preferences[UseSpotifyHomeKey] ?: false) ||
+            (preferences[UseSpotifyHomeKey] ?: true) ||
                 (preferences[UseSpotifySearchKey] ?: false) ||
                 (preferences[SpotifyConnectedKey] ?: false)
 
@@ -345,7 +345,7 @@ class AiContentFilterRepository
                 "https://github.com/mankidev/aimusic-blocklist/releases/latest/download/suspects.json"
             private const val SPOTIFY_BLOCKLIST_URL =
                 "https://raw.githubusercontent.com/CennoxX/spotify-ai-blocker/main/artists.csv"
-            private const val USER_AGENT = "YumaPlayer-AiContentFilter"
+            private const val USER_AGENT = "SpotiBat-AiContentFilter"
             private const val MAX_RESPONSE_BYTES = 15 * 1024 * 1024
             private const val BUFFER_SIZE_BYTES = 8 * 1024
             private const val REFRESH_INTERVAL_MILLIS = 24 * 60 * 60 * 1000L

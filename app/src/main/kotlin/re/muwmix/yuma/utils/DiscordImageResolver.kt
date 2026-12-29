@@ -133,7 +133,7 @@ object DiscordImageResolver {
             }
 
             "appicon" -> {
-                "https://raw.githubusercontent.com/MuwMx/YumaPlayer/main/assets/ic_launcher.webp" // legacy icon path not yet migrated to fastlane
+                "https://raw.githubusercontent.com/Pro-mwas1234/SpotiBat/main/assets/ic_launcher.png" // legacy icon path not yet migrated to fastlane
             }
 
             "custom" -> {

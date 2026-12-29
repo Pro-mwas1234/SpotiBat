@@ -46,8 +46,15 @@ sealed class Screens(
         route = "mood_and_genres",
     )
 
+    object Downloads : Screens(
+        titleId = R.string.downloads,
+        iconIdInactive = R.drawable.ic_download_tab,
+        iconIdActive = R.drawable.ic_download_tab,
+        route = "downloads",
+    )
+
     companion object {
-        val MainScreens = listOf(Home, Search, Library)
+        val MainScreens = listOf(Home, Search, Library, Downloads)
         val TvMainScreens = listOf(Home, Search, Library)
     }
 }

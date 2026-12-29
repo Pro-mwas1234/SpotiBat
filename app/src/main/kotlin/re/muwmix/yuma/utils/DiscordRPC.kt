@@ -51,9 +51,9 @@ class DiscordRPC(
 ) {
     companion object {
         private const val PAUSE_IMAGE_URL =
-            "https://raw.githubusercontent.com/MuwMx/YumaPlayer/main/assets/ic_launcher.webp" // legacy pause icon not yet migrated
+            "https://raw.githubusercontent.com/Pro-mwas1234/SpotiBat/main/assets/ic_launcher.png" // legacy pause icon not yet migrated
         private const val APP_ICON_URL =
-            "https://raw.githubusercontent.com/MuwMx/YumaPlayer/main/assets/ic_launcher.webp" // legacy icon
+            "https://raw.githubusercontent.com/Pro-mwas1234/SpotiBat/main/assets/ic_launcher.png" // legacy icon
         private const val TAG = "DiscordRPC"
     }
 
@@ -333,7 +333,7 @@ class DiscordRPC(
         val button2UrlSource = context.dataStore[DiscordActivityButton2UrlSourceKey] ?: "custom"
         val button2CustomUrl =
             context.dataStore[DiscordActivityButton2CustomUrlKey]
-                ?: "https://github.com/MuwMx/YumaPlayer"
+                ?: "https://github.com/Pro-mwas1234/SpotiBat"
 
         return buildList {
             if (button1Enabled) {

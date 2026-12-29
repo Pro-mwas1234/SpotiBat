@@ -123,7 +123,7 @@ class BaselineProfileGenerator {
             ?: DEFAULT_TARGET_APP_ID
 
     private companion object {
-        const val DEFAULT_TARGET_APP_ID = "re.muwmix.yumaplayer"
+        const val DEFAULT_TARGET_APP_ID = "com.mwask.bat"
         const val APP_START_TIMEOUT_MS = 10_000L
         const val UI_IDLE_TIMEOUT_MS = 3_000L
         const val SHORT_WAIT_MS = 1_500L

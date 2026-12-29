@@ -59,7 +59,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
+import re.muwmix.yuma.download.OldSpotiBatImporter
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -154,6 +157,8 @@ fun StorageSettings(
         }
     val screenState by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+    var oldImportRunning by remember { mutableStateOf(false) }
 
     LaunchedEffect(viewModel, context) {
         viewModel.effects.collect { effect ->
@@ -368,6 +373,51 @@ fun StorageSettings(
                 onSmartTrimmerChange = onSmartTrimmerChange,
                 onSelectFolder = viewModel::openStorageLocationPicker,
             )
+
+            PreferenceGroupTitle(title = stringResource(R.string.import_old_spotibat_group))
+            PreferenceGroup {
+                item {
+                    PreferenceEntry(
+                        title = { Text(stringResource(R.string.import_old_spotibat_title)) },
+                        description =
+                            stringResource(
+                                if (oldImportRunning) R.string.import_old_spotibat_running
+                                else R.string.import_old_spotibat_desc,
+                            ),
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.download),
+                                contentDescription = null,
+                            )
+                        },
+                        isEnabled = !oldImportRunning,
+                        onClick = {
+                            if (oldImportRunning) return@PreferenceEntry
+                            oldImportRunning = true
+                            coroutineScope.launch {
+                                val result =
+                                    runCatching { OldSpotiBatImporter.importDownloads(context) }
+                                        .getOrNull()
+                                oldImportRunning = false
+                                val message =
+                                    if (result == null) {
+                                        context.getString(R.string.import_old_spotibat_empty)
+                                    } else if (result.imported == 0 && result.skipped == 0) {
+                                        context.getString(R.string.import_old_spotibat_empty)
+                                    } else {
+                                        context.getString(
+                                            R.string.import_old_spotibat_result,
+                                            result.imported,
+                                            result.skipped,
+                                        )
+                                    }
+                                snackbarHostState.showSnackbar(message)
+                            }
+                        },
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(SettingsDimensions.SectionSpacing))
 
             PreferenceGroupTitle(title = stringResource(R.string.downloaded_songs))
             StorageClearButton(

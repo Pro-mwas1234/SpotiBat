@@ -73,7 +73,7 @@
     <string name="library_top_mixes_refresh">மிக்ஸ்களைப் புதுப்பிக்கவும்</string>
     <string name="library_top_mixes_configure_ai">AI-ஐ உள்ளமைக்கவும்</string>
     <string name="library_top_mixes_ai_not_configured_title">மிக்ஸ்களை உருவாக்க AI-ஐ உள்ளமைக்கவும்</string>
-    <string name="library_top_mixes_ai_not_configured_desc">Yuma சிறந்த கலவைகளை உருவாக்குவதற்கு முன்னதாக, AI ஒருங்கிணைப்பு தேவைப்படுகிறது.</string>
+    <string name="library_top_mixes_ai_not_configured_desc">SpotiBat சிறந்த கலவைகளை உருவாக்குவதற்கு முன்னதாக, AI ஒருங்கிணைப்பு தேவைப்படுகிறது.</string>
     <string name="library_top_mixes_no_recent_history_title">சமீபத்திய கேட்புத் தொகுப்பு இன்னும் உருவாக்கப்படவில்லை</string>
     <string name="library_top_mixes_no_recent_history">மேலும் பாடல்களைக் கேளுங்கள், பிறகு உங்கள் சமீபத்திய செயல்பாட்டின் அடிப்படையில் AI மிக்ஸ்களை உருவாக்க, பக்கத்தைப் புதுப்பிக்கவும்.</string>
     <string name="library_top_mixes_no_valid_mixes">உங்கள் சமீபத்திய வரலாற்றிலிருந்து மிக்ஸ்கள் எதையும் AI வழங்கவில்லை.</string>
@@ -135,7 +135,7 @@
     <string name="radio">வானொலி</string>
     <string name="cast">ஒளிபரப்பு</string>
     <string name="cast_devices">ஒளிபரப்பு சாதனங்கள்</string>
-    <string name="cast_sheet_subtitle">Yuma பாடலை எங்கு இயக்க வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="cast_sheet_subtitle">SpotiBat பாடலை எங்கு இயக்க வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்</string>
     <string name="cast_available_devices">அருகிலுள்ள சாதனங்கள்</string>
     <string name="cast_searching_devices">சாதனங்களைத் தேடுகிறது</string>
     <string name="cast_no_devices">ஒளிபரப்பு சாதனங்கள் எதுவும் காணப்படவில்லை</string>

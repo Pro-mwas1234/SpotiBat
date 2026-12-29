@@ -9,7 +9,7 @@ import re.muwmix.yuma.data.repository.UserSettings
 
 data class SettingsUiState(
     val isDarkTheme: Boolean = true,
-    val activeAccentHex: String = "ED5564",
+    val activeAccentHex: String = "1DB954",
     val fontPreference: AppFontPreference = AppFontPreference.DEFAULT,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,

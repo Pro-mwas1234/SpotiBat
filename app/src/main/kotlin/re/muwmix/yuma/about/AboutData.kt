@@ -17,7 +17,7 @@ import re.muwmix.yuma.about.AboutTranslationContributorCollection
 import re.muwmix.yuma.currentBuildHash
 
 internal const val MaxDisplayedContributors = 20
-internal const val ContributorsReadMoreUrl = "https://github.com/MuwMx/YumaPlayer/graphs/contributors"
+internal const val ContributorsReadMoreUrl = "https://github.com/Pro-mwas1234/SpotiBat/graphs/contributors"
 
 internal fun buildAboutUiModel(
     contributorsState: AboutContributorsUiState,
@@ -32,35 +32,23 @@ internal fun buildAboutUiModel(
     buildVariant = if (BuildConfig.DEBUG) "DEBUG" else BuildConfig.ARCHITECTURE.uppercase(),
     primaryLinks = AboutLinkCollection.of(
         AboutLinkUiModel(
-            id = "telegram",
-            iconResId = R.drawable.ic_telegram,
-            labelResId = R.string.about_content_desc_telegram,
-            url = "https://t.me/yumaplayer",
-        ),
-        AboutLinkUiModel(
             id = "github",
             iconResId = R.drawable.ic_github,
             labelResId = R.string.about_content_desc_github,
-            url = "https://github.com/MuwMx/YumaPlayer",
-        ),
-        AboutLinkUiModel(
-            id = "donate",
-            iconResId = R.drawable.ic_coffe,
-            labelResId = R.string.about_content_desc_donate,
-            url = "https://ko-fi.com/muwmix",
+            url = "https://github.com/Pro-mwas1234/SpotiBat",
         ),
     ),
     leadDeveloper = TeamMember(
-        avatarUrl = "https://avatars.githubusercontent.com/u/138480557?v=4",
-        name = "MuwMix",
+        avatarUrl = "https://github.com/Pro-mwas1234.png",
+        name = "SpotiBat",
         positionResId = R.string.about_position_lead_dev,
-        profileUrl = "https://github.com/MuwMx",
+        profileUrl = "https://github.com/Pro-mwas1234",
         links = AboutLinkCollection.of(
             AboutLinkUiModel(
                 id = "github",
                 iconResId = R.drawable.ic_github,
                 labelResId = R.string.about_content_desc_github,
-                url = "https://github.com/MuwMx",
+                url = "https://github.com/Pro-mwas1234",
             ),
         ),
     ),
@@ -135,6 +123,20 @@ internal fun buildAboutUiModel(
         ),
     ),
     respecters = TeamMemberCollection.of(
+        TeamMember(
+            avatarUrl = "https://avatars.githubusercontent.com/u/138480557?v=4",
+            name = "MuwMix",
+            positionResId = R.string.about_position_yuma_creator,
+            profileUrl = "https://github.com/MuwMx",
+            links = AboutLinkCollection.of(
+                AboutLinkUiModel(
+                    id = "github",
+                    iconResId = R.drawable.ic_github,
+                    labelResId = R.string.about_content_desc_github,
+                    url = "https://github.com/MuwMx",
+                ),
+            ),
+        ),
         TeamMember(
             avatarUrl = "https://avatars.githubusercontent.com/u/80542861?v=4",
             name = "MO AGAMY",

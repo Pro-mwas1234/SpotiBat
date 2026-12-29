@@ -162,7 +162,7 @@ fun SettingsScreen(
     val (spotifyConnected, _) = rememberPreference(SpotifyConnectedKey, false)
     val (spotifyAccountName, _) = rememberPreference(SpotifyAccountNameKey, "")
     val (spotifyAvatarUrl, _) = rememberPreference(SpotifyAccountAvatarUrlKey, "")
-    val (useSpotifyHome, _) = rememberPreference(UseSpotifyHomeKey, false)
+    val (useSpotifyHome, _) = rememberPreference(UseSpotifyHomeKey, true)
     val showSpotifyProfile = spotifyConnected && (useSpotifyHome || !isLoggedIn)
     val resolvedAccountName = homeAccountName.ifBlank { accountNamePref }
     val settingsGroups = buildSettingsGroups(navController, isAndroid12OrLater, hasUpdate, context)
@@ -193,7 +193,7 @@ fun SettingsScreen(
                         navController.navigate("settings/update")
                     } else {
                         val releaseUrl = Updater.getLatestDownloadUrl().ifBlank {
-                            "https://github.com/MuwMx/YumaPlayer/releases/latest"
+                            "https://github.com/Pro-mwas1234/SpotiBat/releases/latest"
                         }
                         try {
                             uriHandler.openUri(releaseUrl)

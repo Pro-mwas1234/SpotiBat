@@ -53,8 +53,8 @@ private data class ReleasesNetworkResult(
 object Updater {
     private val client = SharedHttpClients.newKtorClient()
     private const val ReleaseCacheCheckIntervalMs: Long = 6 * 60 * 60 * 1000L
-    private const val StableReleaseBaseUrl = "https://github.com/MuwMx/YumaPlayer/releases"
-    private const val CanaryReleaseBaseUrl = "https://github.com/MuwMx/YumaCanary/releases"
+    private const val StableReleaseBaseUrl = "https://github.com/Pro-mwas1234/SpotiBat/releases"
+    private const val CanaryReleaseBaseUrl = "https://github.com/Pro-mwas1234/SpotiBat/releases"
     private val GitHubCanaryReleasesEtagKey = stringPreferencesKey("github_canary_releases_etag")
     private val GitHubCanaryReleasesJsonKey = stringPreferencesKey("github_canary_releases_json")
     private val GitHubCanaryReleasesLastCheckedAtKey = longPreferencesKey("github_canary_releases_last_checked_at")
@@ -74,7 +74,7 @@ object Updater {
                 }
 
     private val canDownloadUpdatesDirectly: Boolean
-        get() = BuildConfig.DISTRIBUTION == "gms"
+        get() = BuildConfig.DISTRIBUTION == "gms" || BuildConfig.DISTRIBUTION == "foss"
 
     private val artifactPrefix: String
         get() =
@@ -311,6 +311,12 @@ object Updater {
             name.startsWith(universalPrefix) &&
                 name.contains(targetType, ignoreCase = true) &&
                 name.endsWith(".apk", ignoreCase = true)
+        } ?: assetList.firstOrNull { asset ->
+            val name = asset.optString("name", "").lowercase()
+            name.startsWith("spotibat") && name.endsWith(".apk")
+        } ?: assetList.firstOrNull { asset ->
+            val name = asset.optString("name", "").lowercase()
+            name.endsWith(".apk") && name.contains(targetType)
         }
 
         return preferred?.optString("browser_download_url")?.takeIf { it.isNotBlank() }
@@ -400,12 +406,12 @@ object Updater {
         cachedEtag: String?,
         isCanary: Boolean = false,
     ): ReleasesNetworkResult {
-        val repo = if (isCanary) "MuwMx/YumaCanary" else "MuwMx/YumaPlayer"
+        val repo = "Pro-mwas1234/SpotiBat"
         val response: HttpResponse =
             client.get("https://api.github.com/repos/$repo/releases?per_page=$perPage") {
                 headers {
                     append("Accept", "application/vnd.github+json")
-                    append("User-Agent", "YumaPlayerApp")
+                    append("User-Agent", "SpotiBatApp")
                     if (!cachedEtag.isNullOrBlank()) {
                         append("If-None-Match", cachedEtag)
                     }
@@ -608,13 +614,13 @@ object Updater {
     ): Result<List<GitCommit>> =
         runCatching {
             val url = if (branch.isNotBlank()) {
-                "https://api.github.com/repos/MuwMx/YumaPlayer/commits?sha=$branch&per_page=$count"
+                "https://api.github.com/repos/Pro-mwas1234/SpotiBat/commits?sha=$branch&per_page=$count"
             } else {
-                "https://api.github.com/repos/MuwMx/YumaPlayer/commits?per_page=$count"
+                "https://api.github.com/repos/Pro-mwas1234/SpotiBat/commits?per_page=$count"
             }
             val response = client.get(url) {
                 headers {
-                    append("User-Agent", "YumaPlayerApp")
+                    append("User-Agent", "SpotiBatApp")
                     append("Accept", "application/vnd.github+json")
                 }
             }.bodyAsText()

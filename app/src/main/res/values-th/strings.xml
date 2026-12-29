@@ -80,7 +80,7 @@
     <string name="type_artist">ศิลปิน</string>
     <string name="type_playlist">เพลย์ลิสต์</string>
     <string name="library_top_mixes_ai_not_configured_title">ตั้งค่า AI เพื่อสร้างมิกซ์</string>
-    <string name="library_top_mixes_ai_not_configured_desc">ต้องเชื่อมต่อ AI ก่อนที่ Yuma จะสร้างท็อปมิกซ์ส่วนตัวให้คุณได้</string>
+    <string name="library_top_mixes_ai_not_configured_desc">ต้องเชื่อมต่อ AI ก่อนที่ SpotiBat จะสร้างท็อปมิกซ์ส่วนตัวให้คุณได้</string>
     <string name="library_top_mixes_no_recent_history_title">ยังไม่มีมิกซ์เพลงล่าสุด</string>
     <string name="library_top_mixes_no_recent_history">ฟังเพลงเพิ่ม แล้วรีเฟรชเพื่อสร้างมิกซ์ AI</string>
     <string name="library_top_mixes_no_valid_mixes">AI ยังไม่พบมิกซ์ที่เล่นได้จากประวัติล่าสุดของคุณ</string>

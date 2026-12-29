@@ -104,7 +104,7 @@ internal fun AccountSettingsContent(
                     val spotifyConnected by rememberPreference(SpotifyConnectedKey, false)
                     val spotifyAccountName by rememberPreference(SpotifyAccountNameKey, "")
                     val spotifyAvatarUrl by rememberPreference(SpotifyAccountAvatarUrlKey, "")
-                    val useSpotifyHome by rememberPreference(UseSpotifyHomeKey, false)
+                    val useSpotifyHome by rememberPreference(UseSpotifyHomeKey, true)
                     val showSpotifyProfile = spotifyConnected && (useSpotifyHome || !state.isLoggedIn)
 
                     ProfileHeroHeader(

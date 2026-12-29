@@ -206,7 +206,7 @@ class AboutAttributionRepository
                 client.get(GitHubCommitsUrl) {
                     headers {
                         append("Accept", "application/vnd.github+json")
-                        append("User-Agent", "Yuma")
+                        append("User-Agent", "SpotiBat")
                     }
                     parameter("path", path)
                     parameter("per_page", GitHubCommitsPageSize)
@@ -223,7 +223,7 @@ class AboutAttributionRepository
                 client.get(GitHubTranslationResourceUrl) {
                     headers {
                         append("Accept", "application/vnd.github+json")
-                        append("User-Agent", "Yuma")
+                        append("User-Agent", "SpotiBat")
                     }
                 }
             if (response.status.value !in SuccessStatusCodes) {
@@ -467,9 +467,9 @@ class AboutAttributionRepository
         )
 
         private companion object {
-            const val GitHubCommitsUrl = "https://api.github.com/repos/MuwMx/YumaPlayer/commits"
+            const val GitHubCommitsUrl = "https://api.github.com/repos/Pro-mwas1234/SpotiBat/commits"
             const val GitHubTranslationResourceUrl =
-                "https://api.github.com/repos/MuwMx/YumaPlayer/contents/app/src/main/res"
+                "https://api.github.com/repos/Pro-mwas1234/SpotiBat/contents/app/src/main/res"
             const val TranslationResourceRoot = "app/src/main/res"
             const val TranslationResourcePrefix = "values-"
             const val TranslationCommitMessagePrefix = "Translated using Weblate"

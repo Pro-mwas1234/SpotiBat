@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="rc_story_hey">hey there, %1$s!</string>
-    <string name="rc_story_journey_started">%1$s, you tuned into Yuma on</string>
+    <string name="rc_story_journey_started">%1$s, you tuned into SpotiBat on</string>
     <string name="rc_story_journey_listening">and since then you\'ve racked up</string>
     <string name="rc_story_journey_bye">let\'s roll the tape!</string>
     <string name="rc_story_tap">TAP IN!</string>
@@ -25,7 +25,7 @@
     <string name="rc_story_favourite_song">Your anthem\nthis month!!!</string>
     <string name="rc_story_favourite_song_year">Your anthem\nthis year!!!</string>
     <string name="rc_story_there_you_go">Look at that</string>
-    <string name="rc_story_thats_your">Your %1$s\nYuma Recap!</string>
+    <string name="rc_story_thats_your">Your %1$s\nSpotiBat Recap!</string>
     <string name="rc_story_tap_finish">TAP TO WRAP UP</string>
     <string name="rc_story_nav_cue">Tap or swipe</string>
     <string name="rc_story_share">Share</string>

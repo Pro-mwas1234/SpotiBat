@@ -17,9 +17,9 @@ class DynamicTonePalette(private val defaultColor: Color) {
 
 class TonalPalettes {
     // Теперь это не просто цвета, а объекты с поддержкой индексов [tone]А
-    val primary = DynamicTonePalette(Color(0xFFED5564))
-    val secondary = DynamicTonePalette(Color(0xFFED5564))
-    val tertiary = DynamicTonePalette(Color(0xFFED5564))
+    val primary = DynamicTonePalette(Color(0xFF1DB954))
+    val secondary = DynamicTonePalette(Color(0xFF1DB954))
+    val tertiary = DynamicTonePalette(Color(0xFF1DB954))
     val neutral = DynamicTonePalette(Color(0xFF121212))
     val neutralVariant = DynamicTonePalette(Color(0xFF282828))
     val error = DynamicTonePalette(Color.Red)

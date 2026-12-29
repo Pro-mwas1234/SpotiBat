@@ -43,7 +43,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import re.muwmix.yuma.constants.AppFontPreference
 import androidx.core.graphics.toColorInt
 
-val DefaultThemeColor = Color(0xFFED5564)
+val DefaultThemeColor = Color(0xFF1DB954)
 val LocalArchiveTuneFontPreference = staticCompositionLocalOf { AppFontPreference.DEFAULT }
 val LocalArchiveTuneFontFamily = staticCompositionLocalOf<FontFamily> { AppFontFamily }
 val LocalAccentFontFamily = staticCompositionLocalOf<FontFamily> { AppFontFamily }

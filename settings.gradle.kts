@@ -45,7 +45,7 @@ dependencyResolutionManagement {
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-rootProject.name = "YumaPlayer"
+rootProject.name = "SpotiBat"
 include(":app")
 include(":baselineprofile")
 include(":designsystem")
