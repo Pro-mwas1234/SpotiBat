@@ -139,6 +139,14 @@ private fun buildTypography(fontFamily: FontFamily) =
     )
 
 val AppFontFamily = FontFamily(Font(R.font.poppins))
+val OrbitronFontFamily = FontFamily(
+    Font(R.font.orbitron, weight = FontWeight.Normal),
+    Font(R.font.orbitron, weight = FontWeight.Medium),
+    Font(R.font.orbitron, weight = FontWeight.SemiBold),
+    Font(R.font.orbitron, weight = FontWeight.Bold),
+    Font(R.font.orbitron, weight = FontWeight.ExtraBold),
+    Font(R.font.orbitron, weight = FontWeight.Black),
+)
 val LyricsFontFamily = FontFamily(Font(R.font.sfprodisplaybold))
 
 val AppTypography = buildTypography(AppFontFamily)

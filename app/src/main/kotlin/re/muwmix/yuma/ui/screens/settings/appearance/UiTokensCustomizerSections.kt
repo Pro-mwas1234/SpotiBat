@@ -73,6 +73,7 @@ internal fun applyYumaDesignPreset(
                 this[CustomFontNameKey] = ""
             }
             "system" -> this[FontPreferenceKey] = AppFontPreference.SYSTEM.name
+            "orbitron" -> this[FontPreferenceKey] = AppFontPreference.ORBITRON.name
         }
         this[SliderStyleKey] =
             when (preset) {

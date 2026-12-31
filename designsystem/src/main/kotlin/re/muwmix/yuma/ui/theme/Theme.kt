@@ -103,6 +103,7 @@ fun ArchiveTuneTheme(
             when (fontPreference) {
                 AppFontPreference.DEFAULT -> AppFontFamily
                 AppFontPreference.SYSTEM -> FontFamily.Default
+                AppFontPreference.ORBITRON -> OrbitronFontFamily
                 AppFontPreference.CUSTOM -> customFontFamily ?: AppFontFamily
             }
         }

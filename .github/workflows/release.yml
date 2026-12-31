@@ -1,0 +1,112 @@
+name: Android Release
+
+# Builds a signed release APK and attaches it to a GitHub Release.
+# Runs on any version tag push (v1.2.3 or 1.2.3 style) and on manual dispatch.
+# The APK is signed with the same release keystore the SpotiBat 1.x/2.x builds
+# used (stored in the repository secrets), so existing users can update in place.
+on:
+  push:
+    tags:
+      - 'v*'      # v1.2.3 style
+      - '[0-9]*'  # 1.2.3 style (matches the tags actually used in this repo)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Install Android NDK and CMake
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME" -name sdkmanager -type f | head -n 1)
+          fi
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "ndk;28.2.13676358" "cmake;3.22.1"
+
+      # The release keystore comes from the repository secrets:
+      # KEYSTORE_BASE64, KEYSTORE_STORE_PASSWORD, KEYSTORE_KEY_ALIAS, KEYSTORE_KEY_PASSWORD.
+      # If they are missing, fail the build instead of publishing a debug-signed APK.
+      - name: Prepare release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
+          KEYSTORE_KEY_ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+          KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_B64:-}" ] || [ -z "${KEYSTORE_STORE_PASSWORD:-}" ] || [ -z "${KEYSTORE_KEY_ALIAS:-}" ] || [ -z "${KEYSTORE_KEY_PASSWORD:-}" ]; then
+            echo "::error::Release keystore secrets are missing (KEYSTORE_BASE64, KEYSTORE_STORE_PASSWORD, KEYSTORE_KEY_ALIAS, KEYSTORE_KEY_PASSWORD)."
+            exit 1
+          fi
+          mkdir -p app/keystore
+          echo "$KEYSTORE_B64" | base64 -d > app/keystore/release.keystore
+          echo "Release keystore ready"
+
+      - name: Build Release APK
+        env:
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
+          ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleFossMobileUniversalRelease --stacktrace -Dorg.gradle.jvmargs="-Xmx6144M -Dfile.encoding=UTF-8 -Djava.awt.headless=true -XX:+UseParallelGC"
+
+      # Verifies the APK is signed with the same certificate as the old SpotiBat
+      # releases (CN=SpotiBat), then prepares the asset names:
+      # SpotiBat-latest.apk is the stable URL used by the website and the 1.x updater.
+      - name: Collect and verify APK
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          APK=$(find app/build/outputs/apk/fossMobileUniversal/release -maxdepth 1 -name '*.apk' | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "::error::No APK found in app/build/outputs/apk/fossMobileUniversal/release"
+            exit 1
+          fi
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          CERTS=$("$APKSIGNER" verify --print-certs "$APK")
+          echo "$CERTS"
+          if ! echo "$CERTS" | grep -qi "ad223e80927e7fe7e4fce42467fff51115379bcf83fb66a5350b9ccff35814c6"; then
+            echo "::error::APK is not signed with the SpotiBat release keystore (certificate mismatch)."
+            exit 1
+          fi
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp "$APK" "dist/SpotiBat-${VERSION}.apk"
+          cp "$APK" "dist/SpotiBat-latest.apk"
+          ls -la dist/
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpotiBat-APK
+          path: dist/*.apk
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apk
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

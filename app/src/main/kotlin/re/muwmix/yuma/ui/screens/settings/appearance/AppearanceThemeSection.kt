@@ -204,6 +204,7 @@ fun AppearanceThemeSection(
                     when (it) {
                         AppFontPreference.DEFAULT -> stringResource(R.string.font_preference_default)
                         AppFontPreference.SYSTEM -> stringResource(R.string.font_preference_system)
+                        AppFontPreference.ORBITRON -> stringResource(R.string.font_preference_orbitron)
                         AppFontPreference.CUSTOM -> stringResource(R.string.font_preference_custom)
                     }
                 },

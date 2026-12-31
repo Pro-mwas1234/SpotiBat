@@ -275,7 +275,8 @@ internal fun CustomizerFontSection(
     val currentFontId = draftTokens.fontId
     val isDefault = currentFontId == null || currentFontId == "default"
     val isSystem = currentFontId == "system"
-    val isCustom = !isDefault && !isSystem
+    val isOrbitron = currentFontId == "orbitron"
+    val isCustom = !isDefault && !isSystem && !isOrbitron
 
     CustomizerSection(
         title = stringResource(R.string.ui_customizer_section_font),
@@ -294,6 +295,11 @@ internal fun CustomizerFontSection(
                 label = stringResource(R.string.font_preference_system),
                 selected = isSystem,
                 onClick = { onSelectBuiltInFont("system") },
+            )
+            YumaChip(
+                label = stringResource(R.string.font_preference_orbitron),
+                selected = isOrbitron,
+                onClick = { onSelectBuiltInFont("orbitron") },
             )
             if (isCustom) {
                 YumaChip(

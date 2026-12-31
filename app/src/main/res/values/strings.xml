@@ -438,6 +438,7 @@
     <string name="font_preference_desc">App font source</string>
     <string name="font_preference_default">Default</string>
     <string name="font_preference_system">System</string>
+    <string name="font_preference_orbitron">Orbitron</string>
     <string name="font_preference_custom">Custom</string>
     <string name="custom_font">Custom font</string>
     <string name="custom_font_desc">Pick a .ttf file</string>

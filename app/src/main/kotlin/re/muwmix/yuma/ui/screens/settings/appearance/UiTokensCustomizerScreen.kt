@@ -149,6 +149,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
             this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(updated)
             when (fontId) {
                 "system" -> this[FontPreferenceKey] = AppFontPreference.SYSTEM.name
+                "orbitron" -> this[FontPreferenceKey] = AppFontPreference.ORBITRON.name
                 else -> {
                     this[FontPreferenceKey] = AppFontPreference.DEFAULT.name
                     this[CustomFontUriKey] = ""
@@ -191,6 +192,10 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                 }
                 "system" -> {
                     resolvedFontPref = AppFontPreference.SYSTEM
+                    fontError = null
+                }
+                "orbitron" -> {
+                    resolvedFontPref = AppFontPreference.ORBITRON
                     fontError = null
                 }
                 else -> {

@@ -309,11 +309,7 @@ class ParticleEngine(
         val dtMs = dtMsRaw.coerceIn(1f, 50f)
         val step = clamp(dtMs / 16.67f, 0.05f, 2.5f)
 
-        if (
-            quality.tier == ParticleTier.LOW &&
-            phaseName == ParticlePhase.IDLE &&
-            ripples.isEmpty()
-        ) {
+        if (phaseName == ParticlePhase.IDLE && ripples.isEmpty()) {
             skipFrame = !skipFrame
             if (skipFrame) return false
         }

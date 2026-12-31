@@ -145,9 +145,9 @@ fun flowNoise(x: Float, y: Float, seed: Float): Float {
 }
 
 object ParticleQuality {
-    val HIGH = ParticleQualityPreset(ParticleTier.HIGH, members = 24, floaters = 30, wideHalo = true)
-    val MEDIUM = ParticleQualityPreset(ParticleTier.MEDIUM, members = 24, floaters = 20, wideHalo = true)
-    val LOW = ParticleQualityPreset(ParticleTier.LOW, members = 24, floaters = 12, wideHalo = false)
+    val HIGH = ParticleQualityPreset(ParticleTier.HIGH, members = 20, floaters = 22, wideHalo = true)
+    val MEDIUM = ParticleQualityPreset(ParticleTier.MEDIUM, members = 20, floaters = 14, wideHalo = false)
+    val LOW = ParticleQualityPreset(ParticleTier.LOW, members = 20, floaters = 8, wideHalo = false)
 
     fun preset(tier: ParticleTier): ParticleQualityPreset =
         when (tier) {
