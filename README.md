@@ -1,10 +1,16 @@
+<div align="center">
+  <img src="website/icon.png" alt="SpotiBat" width="120" style="margin-bottom: 8px;"/>
+
+  <h1>SpotiBat</h1>
+</div>
+
 # SpotiBat
 
 SpotiBat is an Android music player. This is the new SpotiBat, built on the
 YumaPlayer code base (GPL-3.0) with the SpotiBat name, icon and colors.
 
 - App ID: `com.mwask.bat`
-- Version: 2.2.0 (version code 27)
+- Version: 2.3.1 (version code 32)
 - Minimum Android: 8.0 (API 26)
 - Target Android: 17 (API 37)
 - License: GPL-3.0
